@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShareOut Slides | Live HTML Presentations</title>
+  <meta name="description" content="A polished overview of ShareOut Slides: collaborative presentations with free-form HTML, realtime editing, presenter mode, versions, permissions, and publishing.">
+  <meta property="og:title" content="ShareOut Slides">
+  <meta property="og:description" content="Collaborative presentations with real-time editing, presenter mode, and version history.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reset.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.css">
+  <script src="https://shareout.site/sdk/shareout.js"></script>
+  <style>
+    :root {
+      --midnight: #07111f;
+      --navy: #0e1b30;
+      --surface: rgba(16, 31, 53, 0.72);
+      --surface-strong: rgba(20, 38, 65, 0.94);
+      --line: rgba(166, 206, 255, 0.16);
+      --line-strong: rgba(166, 206, 255, 0.28);
+      --text: #f7fbff;
+      --muted: #9eb4d0;
+      --soft: #d8e7ff;
+      --blue: #58a6ff;
+      --cyan: #35d4ff;
+      --violet: #9b7cff;
+      --green: #41d69a;
+      --amber: #f8c461;
+      --rose: #ff6b9d;
+      --shadow: 0 34px 90px rgba(0, 0, 0, 0.34);
+      --radius-xl: 34px;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--midnight);
+    }
+
+    body {
+      color: var(--text);
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at 18% 18%, rgba(88, 166, 255, 0.34), transparent 28rem),
+        radial-gradient(circle at 88% 12%, rgba(155, 124, 255, 0.28), transparent 30rem),
+        radial-gradient(circle at 72% 84%, rgba(53, 212, 255, 0.2), transparent 28rem),
+        linear-gradient(135deg, #040a14 0%, #08182a 45%, #101127 100%);
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::before {
+      opacity: 0.28;
+      background-image:
+        linear-gradient(rgba(166, 206, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(166, 206, 255, 0.08) 1px, transparent 1px);
+      background-size: 54px 54px;
+      mask-image: linear-gradient(to bottom, black, transparent 82%);
+    }
+
+    body::after {
+      opacity: 0.13;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.72'/%3E%3C/svg%3E");
+    }
+
+    .reveal {
+      z-index: 1;
+      color: var(--text);
+      font-family: var(--sans);
+    }
+
+    .reveal .slides {
+      text-align: left;
+    }
+
+    .reveal section {
+      padding: 34px;
+    }
+
+    .reveal h1,
+    .reveal h2,
+    .reveal h3,
+    .reveal p,
+    .reveal li {
+      margin: 0;
+      color: inherit;
+      text-transform: none;
+    }
+
+    .reveal h1,
+    .reveal h2 {
+      font-weight: 900;
+      letter-spacing: -0.065em;
+      line-height: 0.88;
+    }
+
+    .reveal h1 {
+      max-width: 1020px;
+      font-size: clamp(78px, 9vw, 142px);
+    }
+
+    .reveal h2 {
+      max-width: 980px;
+      font-size: clamp(58px, 7vw, 106px);
+    }
+
+    .reveal h3 {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+    }
+
+    .reveal p,
+    .reveal li {
+      font-size: 21px;
+      line-height: 1.48;
+      color: var(--soft);
+    }
+
+    .stage {
+      position: relative;
+      min-height: 642px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      padding: 46px;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025)),
+        rgba(10, 20, 36, 0.74);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(20px);
+      isolation: isolate;
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      z-index: -2;
+      background:
+        radial-gradient(circle at var(--mx, 22%) var(--my, 20%), rgba(88, 166, 255, 0.26), transparent 23rem),
+        radial-gradient(circle at 82% 78%, rgba(155, 124, 255, 0.18), transparent 24rem);
+      transition: background 180ms ease;
+    }
+
+    .stage::after {
+      content: "";
+      position: absolute;
+      inset: 18px;
+      z-index: -1;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 26px;
+      pointer-events: none;
+    }
+
+    .stage.hero {
+      display: flex;
+      min-height: 670px;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(circle at 24% 18%, rgba(53, 212, 255, 0.28), transparent 26rem),
+        radial-gradient(circle at 82% 24%, rgba(155, 124, 255, 0.32), transparent 27rem),
+        linear-gradient(135deg, rgba(9, 21, 39, 0.98), rgba(15, 25, 50, 0.82));
+    }
+
+    .stage.light {
+      color: #07111f;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(88, 166, 255, 0.25), transparent 24rem),
+        linear-gradient(145deg, rgba(247, 251, 255, 0.98), rgba(217, 232, 255, 0.9));
+    }
+
+    .stage.light p,
+    .stage.light li {
+      color: #31445d;
+    }
+
+    .stage.light .eyebrow,
+    .stage.light .muted {
+      color: #5a6f8a;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.19em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 32px;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+    }
+
+    .kicker {
+      max-width: 760px;
+      margin-top: 24px;
+      color: var(--soft);
+      font-size: 27px;
+      line-height: 1.28;
+      letter-spacing: -0.035em;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .accent {
+      color: var(--cyan);
+    }
+
+    .gradient-text {
+      color: transparent;
+      background: linear-gradient(90deg, #f7fbff 0%, #7bdcff 43%, #b8a3ff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--soft);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      background:
+        linear-gradient(135deg, rgba(88, 166, 255, 0.9), rgba(155, 124, 255, 0.88)),
+        rgba(255, 255, 255, 0.1);
+      box-shadow: 0 16px 38px rgba(88, 166, 255, 0.25);
+    }
+
+    .brand-mark::before,
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 999px;
+    }
+
+    .brand-mark::before {
+      width: 16px;
+      height: 3px;
+      top: 11px;
+      left: 9px;
+    }
+
+    .brand-mark::after {
+      width: 3px;
+      height: 16px;
+      top: 9px;
+      left: 15px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 34px;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--soft);
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 42px;
+      align-items: end;
+    }
+
+    .hero-copy {
+      padding: 56px 0 18px;
+    }
+
+    .hero-card {
+      position: relative;
+      min-height: 430px;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      border-radius: 28px;
+      padding: 22px;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04)),
+        rgba(7, 17, 31, 0.7);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.32);
+    }
+
+    .mini-window {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      overflow: hidden;
+      background: rgba(5, 13, 24, 0.88);
+    }
+
+    .window-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--rose);
+    }
+
+    .dot:nth-child(2) {
+      background: var(--amber);
+    }
+
+    .dot:nth-child(3) {
+      background: var(--green);
+    }
+
+    .window-content {
+      position: relative;
+      min-height: 314px;
+      padding: 24px;
+    }
+
+    .code-line {
+      display: block;
+      margin-bottom: 10px;
+      color: #a9c2df;
+      font-family: var(--mono);
+      font-size: 14px;
+      letter-spacing: -0.025em;
+    }
+
+    .code-line .blue {
+      color: #79c0ff;
+    }
+
+    .code-line .green {
+      color: #7ee787;
+    }
+
+    .code-line .violet {
+      color: #d2a8ff;
+    }
+
+    .floating-slide {
+      position: absolute;
+      right: 24px;
+      bottom: 22px;
+      width: 250px;
+      min-height: 142px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 18px;
+      padding: 19px;
+      background:
+        radial-gradient(circle at 22% 18%, rgba(53, 212, 255, 0.42), transparent 7rem),
+        linear-gradient(145deg, rgba(19, 35, 61, 0.96), rgba(8, 16, 29, 0.94));
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.42);
+      transform: rotate(-2deg);
+    }
+
+    .floating-slide strong {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.06em;
+      line-height: 0.95;
+    }
+
+    .floating-slide span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      background: rgba(255, 255, 255, 0.065);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      background: radial-gradient(circle at 20% 0%, rgba(53, 212, 255, 0.16), transparent 14rem);
+      transition: opacity 260ms ease;
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card h3 {
+      margin-bottom: 13px;
+    }
+
+    .card p {
+      font-size: 18px;
+      color: var(--muted);
+    }
+
+    .metric {
+      font-size: 68px;
+      font-weight: 900;
+      letter-spacing: -0.08em;
+      line-height: 0.92;
+    }
+
+    .metric.small {
+      font-size: 48px;
+    }
+
+    .label {
+      display: inline-flex;
+      margin-bottom: 16px;
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 34px;
+    }
+
+    .compare-panel {
+      min-height: 330px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .compare-panel.bad {
+      background:
+        linear-gradient(145deg, rgba(255, 107, 157, 0.12), rgba(255, 255, 255, 0.04)),
+        rgba(255, 255, 255, 0.04);
+    }
+
+    .compare-panel.good {
+      background:
+        linear-gradient(145deg, rgba(65, 214, 154, 0.14), rgba(88, 166, 255, 0.06)),
+        rgba(255, 255, 255, 0.04);
+    }
+
+    .compare-panel ul {
+      display: grid;
+      gap: 16px;
+      margin: 28px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .compare-panel li {
+      position: relative;
+      padding-left: 28px;
+      color: var(--soft);
+      font-size: 20px;
+    }
+
+    .compare-panel li::before {
+      content: "";
+      position: absolute;
+      top: 13px;
+      left: 0;
+      width: 14px;
+      height: 2px;
+      border-radius: 999px;
+      background: currentColor;
+      opacity: 0.75;
+    }
+
+    .diagram {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 0.58fr 1fr;
+      gap: 22px;
+      align-items: center;
+      margin-top: 42px;
+    }
+
+    .diagram-box {
+      min-height: 250px;
+      border: 1px solid var(--line-strong);
+      border-radius: 26px;
+      padding: 28px;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.105), rgba(255, 255, 255, 0.035)),
+        rgba(8, 19, 34, 0.62);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.24);
+    }
+
+    .diagram-center {
+      display: grid;
+      place-items: center;
+      min-height: 250px;
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .beam {
+      position: absolute;
+      top: 50%;
+      left: 30%;
+      right: 30%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--violet), transparent);
+      box-shadow: 0 0 32px rgba(53, 212, 255, 0.55);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .chip {
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--soft);
+      background: rgba(255, 255, 255, 0.055);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .feature-list {
+      display: grid;
+      gap: 14px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .feature-list li {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 14px;
+      align-items: start;
+      font-size: 20px;
+    }
+
+    .feature-list li::before {
+      content: "";
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(53, 212, 255, 0.42);
+      border-radius: 12px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(53, 212, 255, 0.7) 0 4px, transparent 5px),
+        rgba(53, 212, 255, 0.09);
+    }
+
+    .stack {
+      display: grid;
+      gap: 15px;
+      margin-top: 30px;
+    }
+
+    .stack-row {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 18px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px 18px;
+      background: rgba(255, 255, 255, 0.055);
+    }
+
+    .stack-row strong {
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+    }
+
+    .stack-row span {
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.35;
+    }
+
+    .code-card {
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      background: rgba(4, 10, 20, 0.82);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.28);
+    }
+
+    .code-card pre {
+      margin: 0;
+      padding: 26px;
+      color: #d8e7ff;
+      font-family: var(--mono);
+      font-size: 15px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-top: 38px;
+    }
+
+    .step {
+      min-height: 210px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      margin-bottom: 18px;
+      border-radius: 14px;
+      color: #061321;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .step h3 {
+      min-height: 54px;
+      font-size: 21px;
+    }
+
+    .step p {
+      margin-top: 10px;
+      font-size: 16px;
+    }
+
+    .presenter {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 22px;
+      align-items: stretch;
+      margin-top: 34px;
+    }
+
+    .screen {
+      position: relative;
+      min-height: 380px;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      border-radius: 28px;
+      padding: 30px;
+      background:
+        radial-gradient(circle at 24% 20%, rgba(53, 212, 255, 0.28), transparent 15rem),
+        linear-gradient(145deg, rgba(10, 25, 45, 0.96), rgba(20, 24, 53, 0.9));
+    }
+
+    .screen h3 {
+      max-width: 440px;
+      font-size: 48px;
+      letter-spacing: -0.06em;
+    }
+
+    .laser {
+      position: absolute;
+      right: 26%;
+      top: 42%;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--rose);
+      box-shadow: 0 0 0 10px rgba(255, 107, 157, 0.12), 0 0 34px rgba(255, 107, 157, 0.82);
+    }
+
+    .control-panel {
+      display: grid;
+      gap: 14px;
+    }
+
+    .control {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 19px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .control strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .control span {
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    .big-number {
+      display: grid;
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 34px;
+      align-items: center;
+      min-height: 520px;
+    }
+
+    .number {
+      color: transparent;
+      background: linear-gradient(135deg, var(--cyan), var(--blue), var(--violet));
+      -webkit-background-clip: text;
+      background-clip: text;
+      font-size: clamp(130px, 18vw, 230px);
+      font-weight: 900;
+      letter-spacing: -0.11em;
+      line-height: 0.78;
+    }
+
+    .footer {
+      position: absolute;
+      right: 42px;
+      bottom: 32px;
+      left: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: rgba(216, 231, 255, 0.55);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .progress-track {
+      position: relative;
+      width: 138px;
+      height: 4px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+    }
+
+    .quote {
+      display: grid;
+      place-items: center;
+      min-height: 520px;
+      text-align: center;
+    }
+
+    .quote blockquote {
+      max-width: 940px;
+      margin: 0;
+      color: var(--text);
+      font-size: clamp(46px, 6vw, 88px);
+      font-weight: 900;
+      letter-spacing: -0.065em;
+      line-height: 0.94;
+    }
+
+    .quote p {
+      max-width: 680px;
+      margin: 28px auto 0;
+      font-size: 24px;
+    }
+
+    .mini-nav {
+      display: flex;
+      gap: 8px;
+      margin-top: 28px;
+    }
+
+    .mini-nav span {
+      width: 38px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .mini-nav span.active {
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+    }
+
+    .reveal .controls {
+      color: var(--cyan);
+    }
+
+    .reveal .progress {
+      height: 5px;
+      color: var(--cyan);
+    }
+
+    .reveal .slide-number {
+      right: 18px;
+      bottom: 16px;
+      color: rgba(216, 231, 255, 0.72);
+      background: rgba(7, 17, 31, 0.66);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    @media (max-width: 900px) {
+      .stage {
+        min-height: auto;
+        padding: 28px;
+      }
+
+      .hero-grid,
+      .grid-2,
+      .grid-3,
+      .grid-4,
+      .compare,
+      .diagram,
+      .presenter,
+      .big-number,
+      .timeline {
+        grid-template-columns: 1fr;
+      }
+
+      .footer {
+        position: static;
+        margin-top: 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+      <section id="slide-1">
+        <div class="stage hero">
+          <div class="topbar">
+            <div class="brand"><span class="brand-mark"></span> ShareOut Slides</div>
+            <div class="pill">Live HTML Presentations</div>
+          </div>
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <div class="eyebrow">Product Overview</div>
+              <h1><span class="gradient-text">Slides that stay alive after the meeting.</span></h1>
+              <p class="kicker">Free-form HTML decks with realtime collaboration, presenter mode, version history, and publish-ready URLs.</p>
+            </div>
+            <div class="hero-card" aria-label="Illustration of HTML slide authoring">
+              <div class="mini-window">
+                <div class="window-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                <div class="window-content">
+                  <span class="code-line"><span class="blue">const</span> deck = <span class="violet">await</span> sdk.slides.create({</span>
+                  <span class="code-line">  title: <span class="green">'Q4 Review'</span>,</span>
+                  <span class="code-line">  visibility: <span class="green">'unlisted'</span></span>
+                  <span class="code-line">});</span>
+                  <span class="code-line"></span>
+                  <span class="code-line">presentation.slides.setContent(</span>
+                  <span class="code-line">  <span class="green">'slide-1'</span>, rawHTML</span>
+                  <span class="code-line">);</span>
+                  <div class="floating-slide">
+                    <span>Published Mode</span>
+                    <strong>Ready for the room and the link.</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="footer">
+            <span>ShareOut Skill Reference</span>
+            <span>2026</span>
+          </div>
+        </div>
+        <aside class="notes">Open with the idea that the deck is not an export. It is a living web artifact that can keep updating, syncing, and collecting feedback after it is shared.</aside>
+      </section>
+
+      <section id="slide-2">
+        <div class="stage">
+          <div class="eyebrow">The Shift</div>
+          <h2>Traditional decks flatten the work.</h2>
+          <p class="kicker">ShareOut Slides treats the presentation as a collaborative web surface instead of a static document.</p>
+          <div class="compare">
+            <div class="compare-panel bad">
+              <span class="label">Traditional Tools</span>
+              <h3>Good for single-player polish. Fragile for live work.</h3>
+              <ul>
+                <li>Template-locked layouts and limited interaction</li>
+                <li>Manual exports when the story changes</li>
+                <li>Last-write-wins edits or file handoffs</li>
+                <li>Presentation state tied to one screen</li>
+              </ul>
+            </div>
+            <div class="compare-panel good">
+              <span class="label">ShareOut Slides</span>
+              <h3>A deck with an app's runtime.</h3>
+              <ul>
+                <li>Raw HTML canvas for complete creative control</li>
+                <li>Y.js CRDT sync for conflict-free editing</li>
+                <li>Presenter, audience, notes, and laser pointer states</li>
+                <li>Dual URLs for private editing and shareable viewing</li>
+              </ul>
+            </div>
+          </div>
+          <div class="footer">
+            <span>Creative Freedom</span>
+            <div class="progress-track"><div class="progress-fill" style="width: 17%;"></div></div>
+          </div>
+        </div>
+        <aside class="notes">Frame this as the reason the product exists. Slides become useful when they can collaborate, publish, and remain interactive.</aside>
+      </section>
+
+      <section id="slide-3">
+        <div class="stage light">
+          <div class="eyebrow">Core Thesis</div>
+          <div class="big-number">
+            <div>
+              <div class="number">3</div>
+              <p class="muted" style="font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;">Product pillars</p>
+            </div>
+            <div>
+              <h2>Design freedom, realtime truth, publishable output.</h2>
+              <p class="kicker" style="color: #31445d;">Those three constraints shape the whole slide system: HTML content, shared Y.js data, and a separate public surface that always mirrors the editor.</p>
+            </div>
+          </div>
+          <div class="footer" style="color: rgba(49, 68, 93, 0.6);">
+            <span>One idea per slide</span>
+            <div class="progress-track"><div class="progress-fill" style="width: 25%;"></div></div>
+          </div>
+        </div>
+        <aside class="notes">Use this as the memorable summary. Each following slide can map back to one of these three pillars.</aside>
+      </section>
+
+      <section id="slide-4">
+        <div class="stage">
+          <div class="eyebrow">System Architecture</div>
+          <h2>Two URLs. One live presentation.</h2>
+          <p class="kicker">Editor mode is authenticated and collaborative. Published mode is read-only, shareable, and synced from the same realtime document.</p>
+          <div class="diagram">
+            <div class="beam"></div>
+            <div class="diagram-box">
+              <span class="label">Editor Mode</span>
+              <h3>shareout.site/a/{slug}</h3>
+              <div class="chip-row">
+                <span class="chip">Auth Required</span>
+                <span class="chip">Edit Slides</span>
+                <span class="chip">Notes</span>
+                <span class="chip">Versions</span>
+                <span class="chip">Collaborators</span>
+              </div>
+            </div>
+            <div class="diagram-center">
+              Y.js realtime document<br>
+              slides + meta + notes + state
+            </div>
+            <div class="diagram-box">
+              <span class="label">Published Mode</span>
+              <h3>shareout.site/p/{slug}</h3>
+              <div class="chip-row">
+                <span class="chip">View Only</span>
+                <span class="chip">Fullscreen</span>
+                <span class="chip">Audience Sync</span>
+                <span class="chip">Laser Pointer</span>
+                <span class="chip">Shareable</span>
+              </div>
+            </div>
+          </div>
+          <div class="footer">
+            <span>Dual Artifact Publishing</span>
+            <div class="progress-track"><div class="progress-fill" style="width: 33%;"></div></div>
+          </div>
+        </div>
+        <aside class="notes">The key is not copying content between two files. Both surfaces share the live data model while enforcing different permissions.</aside>
+      </section>
+
+      <section id="slide-5">
+        <div class="stage">
+          <div class="eyebrow">Authoring Model</div>
+          <h2>Each slide is a free-form HTML canvas.</h2>
+          <div class="grid-2" style="margin-top: 38px;">
+            <div>
+              <ul class="feature-list">
+                <li>Store raw HTML for full creative freedom</li>
+                <li>Use helper snippets without accepting a restrictive element system</li>
+                <li>Embed charts, videos, canvases, code blocks, and custom layouts</li>
+                <li>Apply cascading metadata for dimensions, fonts, colors, and transitions</li>
+              </ul>
+            </div>
+            <div class="code-card">
+              <pre>presentation.meta.set({
+  dimensions: { width: 1920, height: 1080 },
+  aspectRatio: '16:9',
+  defaultFont: {
+    heading: 'Inter',
+    body: 'Inter',
+    mono: 'JetBrains Mono'
+  },
+  defaultColors: {
+    background: '#0f172a',
+    text: '#f8fafc',
+    accent: '#3b82f6'
+  }
+});</pre>
+            </div>
+          </div>
+          <div class="footer">
+            <span>Raw HTML, Cascading Theme</span>
+            <div class="progress-track"><div class="progress-fill" style="width: 42%;"></div></div>
+          </div>
+        </div>
+        <aside class="notes">Emphasize that the product gives structure around HTML, but does not constrain the creative surface.</aside>
+      </section>
+
+      <section id="slide-6">
+        <div class="stage">
+          <div class="eyebrow">Realtime Collaboration</div>
+          <h2>Conflicts merge. Presence makes work visible.</h2>
+          <div class="grid-4" style="margin-top: 40px;">
+            <div class="card">
+              <div class="metric small">Y.js</div>
+              <h3>CRDT document</h3>
+              <p>Slides, content, speaker notes, and presentation state live in one conflict-free realtime model.</p>
+            </div>
+            <div class="card">
+              <div class="metric small">Live</div>
+              <h3>Presence</h3>
+              <p>Editors can see who is viewing, editing, selecting, or pointing at each slide.</p>
+            </div>
+            <div class="card">
+              <div class="metric small">Lock</div>
+              <h3>Slide ownership</h3>
+              <p>Specific slides can be owned or locked for assigned sections and review workflows.</p>
+            </div>
+            <div class="card">
+              <div class="metric small">Talk</div>
+              <h3>Comments</h3>
+              <p>Feedback can attach to a slide context and update in real time with replies.</p>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="stack-row"><strong>slideContent</strong><span>Y.Text stores HTML per slide for character-level collaborative editing.</span></div>
+            <div class="stack-row"><strong>speakerNotes</strong><span>Markdown notes are collaborative too, so presenters can prepare together.</span></div>
+            <div class="stack-row"><strong>presence</strong><span>Ephemeral cursor, selection, laser, and mode state stays out of persisted slide content.</span></div>
+          </div>
+          <div class="footer">
+            <span>Y.js Data Model</span>
+            <div class="progress-track"><div class="progress-fill" style="width: 50%;"></div></div>
+          </div>
+        </div>
+        <aside class="notes">Make it clear that collaboration is not an add-on. It is part of the underlying model.</aside>
+      </section>
+
+      <section id="slide-7">
+        <div class="stage">
+          <div class="eyebrow">Presenter Mode</div>
+          <h2>A speaker view built for the room.</h2>
+          <div class="presenter">
+            <div class="screen">
+              <span class="label">Audience View</span>
+              <h3>Current slide follows the presenter.</h3>
+              <p style="max-width: 420px; margin-top: 18px;">Fullscreen viewers can follow navigation, laser pointer, and live updates with typical sync latency around 50 to 200ms.</p>
+              <div class="laser"></div>
+              <div class="mini-nav"><span></span><span></span><span class="active"></span><span></span><span></span></div>
+            </div>
+            <div class="control-panel">
+              <div class="control"><strong>Speaker Notes</strong><span>Markdown notes for the current slide.</span></div>
+              <div class="control"><strong>Timer</strong><span>Elapsed time, slide time, and countdown warnings.</span></div>
+              <div class="control"><strong>Laser</strong><span>Normalized pointer coordinates synced to viewers.</span></div>
+              <div class="control"><strong>Navigation</strong><span>Next, previous, jump, blackout, and end presentation.</span></div>
+            </div>
+          </div>
+          <div class="footer">
+            <span>Speaker + Audience Sync</span>
+            <div class="progress-track"><div class="progress-fill" style="width: 58%;"></div></div>
+          </div>
+        </div>
+        <aside class="notes">Describe the two-view system: the presenter gets controls and notes, the audience gets a clean synchronized slide.</aside>
+      </section>
+
+      <section id="slide-8">
+        <div class="stage light">
+          <div class="eyebrow">Version History</div>
+          <h2>Named moments, restorable states.</h2>
+          <p class="kicker" style="color: #31445d;">ShareOut Slides snapshots the Y.js document so teams can create named versions, review changes, and restore safely.</p>
+          <div class="timeline">
+            <div class="step">
+              <div class="step-num">01</div>
+              <h3>Draft</h3>
+              <p>Initial structure and narrative.</p>
+            </div>
+            <div class="step">
+              <div class="step-num">02</div>
+              <h3>Team edits</h3>
+              <p>Multiple contributors refine assigned sections.</p>
+            </div>
+            <div class="step">
+              <div class="step-num">03</div>
+              <h3>Review</h3>
+              <p>Comments attach to specific slides.</p>
+            </div>
+            <div class="step">
+              <div class="step-num">04</div>
+              <h3>Final draft</h3>
+              <p>Create a named version for approval.</p>
+            </div>
+            <div class="step">
+              <div class="step-num">05</div>
+              <h3>Restore</h3>
+              <p>Rollback when a direction changes.</p>
+            </div>
+          </div>
+          <div class="footer" style="color: rgba(49, 68, 93, 0.6);">
+            <span>Versions + Diff</span>
+            <div class="progress-track"><div class="progress-fill" style="width: 67%;"></div></div>
+          </div>
+        </div>
+        <aside class="notes">Keep this simple. The audience should leave understanding that versions are snapshots of the whole collaborative document.</aside>
+      </section>
+
+      <section id="slide-9">
+        <div class="stage">
+          <div class="eyebrow">Permissions</div>
+          <h2>Share the right surface with the right people.</h2>
+          <div class="grid-3" style="margin-top: 40px;">
+            <div class="card">
+              <span class="label">Owner</span>
+              <h3>Full control</h3>
+              <p>Publish, edit metadata, manage collaborators, transfer ownership, delete, and restore versions.</p>
+            </div>
+            <div class="card">
+              <span class="label">Editor</span>
+              <h3>Create with guardrails</h3>
+              <p>Edit slides, publish versions, and manage most collaborators without owning the artifact.</p>
+            </div>
+            <div class="card">
+              <span class="label">Viewer</span>
+              <h3>Read-only access</h3>
+              <p>View protected decks without changing content, metadata, versions, or collaborators.</p>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="stack-row"><strong>Public</strong><span>Anyone can view and the presentation can be discoverable.</span></div>
+            <div class="stack-row"><strong>Unlisted</strong><span>Anyone with the link can view, but the deck is not listed anywhere.</span></div>
+            <div class="stack-row"><strong>Private</strong><span>Only authorized collaborators can view the published version.</span></div>
+          </div>
+          <div class="footer">
+            <span>Role-Based Access</span>
+            <div class="progress-track"><div class="progress-fill" style="width: 75%;"></div></div>
+          </div>
+        </div>
+        <aside class="notes">Connect roles to real workflows: executive review, assigned sections, protected internal drafts, and public launch decks.</aside>
+      </section>
+
+      <section id="slide-10">
+        <div class="stage">
+          <div class="eyebrow">Publishing Flow</div>
+          <h2>From editor to shareable URL without export.</h2>
+          <div class="grid-2" style="margin-top: 38px;">
+            <div class="code-card">
+              <pre>const result = await sdk.slides.create({
+  title: 'Q4 Review',
+  aspectRatio: '16:9',
+  visibility: 'unlisted'
+});
+
+console.log(result.editorUrl);
+console.log(result.publishedUrl);</pre>
+            </div>
+            <div>
+              <ul class="feature-list">
+                <li>Editor URL stays private for authenticated collaboration</li>
+                <li>Published URL is optimized for read-only viewing and presentation mode</li>
+                <li>Visibility can be public, unlisted, or private</li>
+                <li>Published pages include metadata for sharing and discovery</li>
+                <li>Unpublish and republish support temporary takedowns</li>
+              </ul>
+            </div>
+          </div>
+          <div class="footer">
+            <span>Publish, Share, Iterate</span>
+            <div class="progress-track"><div class="progress-fill" style="width: 83%;"></div></div>
+          </div>
+        </div>
+        <aside class="notes">Stress that publishing is a first-class runtime behavior, not a separate file export.</aside>
+      </section>
+
+      <section id="slide-11">
+        <div class="stage">
+          <div class="eyebrow">Developer Surface</div>
+          <h2>Everything is composable with the rest of ShareOut.</h2>
+          <div class="grid-3" style="margin-top: 38px;">
+            <div class="card">
+              <span class="label">Realtime</span>
+              <h3>sdk.realtime()</h3>
+              <p>Slides use the same Y.js powered realtime layer as collaborative apps.</p>
+            </div>
+            <div class="card">
+              <span class="label">Media</span>
+              <h3>sdk.blobs</h3>
+              <p>Images, videos, and large assets live outside the Y.js document and serve efficiently.</p>
+            </div>
+            <div class="card">
+              <span class="label">Feedback</span>
+              <h3>sdk.comments</h3>
+              <p>Comments attach to slide IDs with realtime updates and identity modes.</p>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top: 22px;">
+            <div class="card">
+              <span class="label">Collaborators</span>
+              <h3>sdk.collaborators</h3>
+              <p>Role-based access control maps directly onto editing, publishing, viewing, and management actions.</p>
+            </div>
+            <div class="card">
+              <span class="label">Preferences</span>
+              <h3>sdk.json</h3>
+              <p>User preferences and lightweight settings can persist beside the deck.</p>
+            </div>
+          </div>
+          <div class="footer">
+            <span>Integrated SDK</span>
+            <div class="progress-track"><div class="progress-fill" style="width: 92%;"></div></div>
+          </div>
+        </div>
+        <aside class="notes">This slide connects the presentation product back to the larger ShareOut platform.</aside>
+      </section>
+
+      <section id="slide-12">
+        <div class="stage hero">
+          <div class="topbar">
+            <div class="brand"><span class="brand-mark"></span> ShareOut Slides</div>
+            <div class="pill">The deck is the product</div>
+          </div>
+          <div class="quote">
+            <div>
+              <blockquote>Stop exporting presentations. Start shipping them.</blockquote>
+              <p>ShareOut Slides combines creative HTML, realtime collaboration, presenter-grade delivery, and web-native publishing in one living artifact.</p>
+            </div>
+          </div>
+          <div class="footer">
+            <span>shareout.site</span>
+            <div class="progress-track"><div class="progress-fill" style="width: 100%;"></div></div>
+          </div>
+        </div>
+        <aside class="notes">Close with the strongest product message: a ShareOut deck is something you can ship, share, and continue improving.</aside>
+      </section>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/notes/notes.js"></script>
+  <script>
+    Reveal.initialize({
+      hash: true,
+      controls: true,
+      progress: true,
+      center: true,
+      width: 1280,
+      height: 720,
+      margin: 0.035,
+      transition: 'slide',
+      backgroundTransition: 'fade',
+      slideNumber: 'c/t',
+      plugins: [RevealNotes]
+    });
+
+    document.querySelectorAll('.stage').forEach((stage) => {
+      stage.addEventListener('pointermove', (event) => {
+        const rect = stage.getBoundingClientRect();
+        const x = ((event.clientX - rect.left) / rect.width) * 100;
+        const y = ((event.clientY - rect.top) / rect.height) * 100;
+        stage.style.setProperty('--mx', x.toFixed(2) + '%');
+        stage.style.setProperty('--my', y.toFixed(2) + '%');
+      });
+    });
+  </script>
+</body>
+</html>

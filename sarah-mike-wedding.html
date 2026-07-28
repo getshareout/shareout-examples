@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sarah & Mike | Wedding RSVP</title>
+<meta name="description" content="Join us for the wedding celebration of Sarah and Mike on June 15, 2025 in Napa Valley">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#fdf4ff;
+  --bg-subtle:#fce7f3;
+  --accent:#ec4899;
+  --accent-dark:#be185d;
+  --accent-light:#f9a8d4;
+  --rose-gold:#d4a574;
+  --text:#831843;
+  --text-light:#9d174d;
+  --text-muted:#a855a7;
+  --white:rgba(255,255,255,0.95);
+  --shadow:0 4px 20px rgba(236,72,153,0.15);
+  --shadow-lg:0 10px 40px rgba(236,72,153,0.2);
+}
+
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* Floating petals animation */
+.petals{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+  z-index:0;
+}
+
+.petal{
+  position:absolute;
+  width:12px;
+  height:12px;
+  background:linear-gradient(135deg,#fce7f3,#f9a8d4);
+  border-radius:50% 0 50% 50%;
+  opacity:0.4;
+  animation:fall linear infinite;
+}
+
+@keyframes fall{
+  0%{transform:translateY(-20px) rotate(0deg);opacity:0}
+  10%{opacity:0.4}
+  90%{opacity:0.4}
+  100%{transform:translateY(100vh) rotate(720deg);opacity:0}
+}
+
+/* Main container */
+.container{
+  max-width:1100px;
+  margin:0 auto;
+  padding:0 24px;
+  position:relative;
+  z-index:1;
+}
+
+/* Hero Header */
+.hero{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:60px 20px;
+  background:linear-gradient(180deg,var(--bg) 0%,var(--bg-subtle) 100%);
+  position:relative;
+}
+
+.hero::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:300px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(236,72,153,0.08) 0%,transparent 70%);
+}
+
+.monogram{
+  width:100px;
+  height:100px;
+  border:2px solid var(--accent-light);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-bottom:32px;
+  position:relative;
+  animation:float 6s ease-in-out infinite;
+}
+
+@keyframes float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-10px)}
+}
+
+.monogram::before{
+  content:'S & M';
+  font-family:'Playfair Display',serif;
+  font-size:24px;
+  font-style:italic;
+  color:var(--accent);
+}
+
+.hero-names{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(3rem,8vw,5.5rem);
+  font-weight:400;
+  font-style:italic;
+  color:var(--text);
+  letter-spacing:0.02em;
+  margin-bottom:16px;
+  line-height:1.1;
+}
+
+.hero-ampersand{
+  display:block;
+  font-size:0.5em;
+  color:var(--accent);
+  margin:8px 0;
+}
+
+.hero-date{
+  font-size:1.25rem;
+  font-weight:300;
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+  color:var(--text-light);
+  margin-bottom:8px;
+}
+
+.hero-venue{
+  font-family:'Playfair Display',serif;
+  font-size:1.5rem;
+  font-style:italic;
+  color:var(--text-muted);
+  margin-bottom:40px;
+}
+
+/* Countdown */
+.countdown{
+  display:flex;
+  gap:24px;
+  margin-bottom:48px;
+}
+
+.countdown-item{
+  text-align:center;
+}
+
+.countdown-value{
+  display:block;
+  font-size:2.5rem;
+  font-weight:600;
+  color:var(--accent);
+  line-height:1;
+  min-width:60px;
+}
+
+.countdown-label{
+  font-size:0.7rem;
+  text-transform:uppercase;
+  letter-spacing:0.1em;
+  color:var(--text-muted);
+  margin-top:4px;
+}
+
+.scroll-hint{
+  position:absolute;
+  bottom:40px;
+  left:50%;
+  transform:translateX(-50%);
+  animation:bounce 2s infinite;
+}
+
+@keyframes bounce{
+  0%,100%{transform:translateX(-50%) translateY(0)}
+  50%{transform:translateX(-50%) translateY(8px)}
+}
+
+.scroll-hint svg{
+  width:32px;
+  height:32px;
+  stroke:var(--accent-light);
+  stroke-width:1.5;
+}
+
+/* Section styling */
+section{
+  padding:80px 0;
+}
+
+.section-title{
+  font-family:'Playfair Display',serif;
+  font-size:2.5rem;
+  font-weight:400;
+  text-align:center;
+  margin-bottom:48px;
+  position:relative;
+}
+
+.section-title::after{
+  content:'';
+  display:block;
+  width:60px;
+  height:2px;
+  background:linear-gradient(90deg,var(--accent-light),var(--accent),var(--accent-light));
+  margin:16px auto 0;
+}
+
+/* RSVP Form Section */
+.rsvp-section{
+  background:var(--white);
+  border-radius:24px;
+  padding:48px;
+  box-shadow:var(--shadow-lg);
+  max-width:700px;
+  margin:0 auto;
+}
+
+.form-group{
+  margin-bottom:24px;
+}
+
+.form-label{
+  display:block;
+  font-size:0.85rem;
+  font-weight:500;
+  color:var(--text);
+  margin-bottom:8px;
+  text-transform:uppercase;
+  letter-spacing:0.05em;
+}
+
+.form-input,
+.form-select,
+.form-textarea{
+  width:100%;
+  padding:14px 18px;
+  border:2px solid var(--accent-light);
+  border-radius:12px;
+  font-size:1rem;
+  font-family:inherit;
+  color:var(--text);
+  background:var(--bg);
+  transition:all 0.3s ease;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus{
+  outline:none;
+  border-color:var(--accent);
+  box-shadow:0 0 0 4px rgba(236,72,153,0.1);
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder{
+  color:var(--text-muted);
+}
+
+.form-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+
+.form-checkbox{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  cursor:pointer;
+}
+
+.form-checkbox input{
+  width:22px;
+  height:22px;
+  accent-color:var(--accent);
+  cursor:pointer;
+}
+
+.form-checkbox span{
+  font-size:0.95rem;
+  color:var(--text);
+}
+
+.form-textarea{
+  min-height:100px;
+  resize:vertical;
+}
+
+.submit-btn{
+  width:100%;
+  padding:18px 32px;
+  background:linear-gradient(135deg,var(--accent) 0%,var(--accent-dark) 100%);
+  color:#fff;
+  font-size:1.1rem;
+  font-weight:600;
+  border:none;
+  border-radius:100px;
+  cursor:pointer;
+  transition:all 0.4s cubic-bezier(0.16,1,0.3,1);
+  position:relative;
+  overflow:hidden;
+}
+
+.submit-btn:hover{
+  transform:translateY(-3px);
+  box-shadow:0 15px 40px -10px rgba(236,72,153,0.5);
+}
+
+.submit-btn:active{
+  transform:translateY(-1px);
+}
+
+.submit-btn.success{
+  background:linear-gradient(135deg,#22c55e 0%,#16a34a 100%);
+}
+
+.submit-btn.success::after{
+  content:'RSVP Sent!';
+}
+
+/* Guest Response Table */
+.guests-section{
+  background:var(--bg-subtle);
+  padding:80px 0;
+}
+
+.guests-card{
+  background:var(--white);
+  border-radius:24px;
+  box-shadow:var(--shadow-lg);
+  overflow:hidden;
+}
+
+.guests-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:24px 32px;
+  border-bottom:1px solid var(--accent-light);
+  flex-wrap:wrap;
+  gap:16px;
+}
+
+.guests-counter{
+  font-size:1.25rem;
+  font-weight:600;
+  color:var(--text);
+}
+
+.guests-counter span{
+  color:var(--accent);
+}
+
+.guests-filters{
+  display:flex;
+  gap:8px;
+}
+
+.filter-btn{
+  padding:8px 16px;
+  border:2px solid var(--accent-light);
+  background:transparent;
+  border-radius:100px;
+  font-size:0.85rem;
+  font-weight:500;
+  color:var(--text-muted);
+  cursor:pointer;
+  transition:all 0.3s ease;
+}
+
+.filter-btn:hover,.filter-btn.active{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:#fff;
+}
+
+.guests-table{
+  width:100%;
+}
+
+.guest-row{
+  display:grid;
+  grid-template-columns:1fr auto;
+  padding:16px 32px;
+  border-bottom:1px solid rgba(236,72,153,0.1);
+  align-items:center;
+  transition:background 0.2s ease;
+}
+
+.guest-row:hover{
+  background:rgba(236,72,153,0.03);
+}
+
+.guest-name{
+  font-weight:500;
+  color:var(--text);
+}
+
+.guest-email{
+  font-size:0.85rem;
+  color:var(--text-muted);
+  margin-top:2px;
+}
+
+.guest-status{
+  padding:6px 14px;
+  border-radius:100px;
+  font-size:0.8rem;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:0.05em;
+}
+
+.guest-status.attending{background:#dcfce7;color:#166534}
+.guest-status.pending{background:#fef3c7;color:#92400e}
+.guest-status.declined{background:#fee2e2;color:#991b1b}
+
+/* Event Details */
+.details-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:24px;
+  margin-top:48px;
+}
+
+.detail-card{
+  background:var(--white);
+  border-radius:20px;
+  padding:32px;
+  text-align:center;
+  box-shadow:var(--shadow);
+  transition:transform 0.3s ease;
+}
+
+.detail-card:hover{
+  transform:translateY(-5px);
+}
+
+.detail-icon{
+  font-size:2.5rem;
+  margin-bottom:16px;
+}
+
+.detail-title{
+  font-family:'Playfair Display',serif;
+  font-size:1.4rem;
+  color:var(--text);
+  margin-bottom:8px;
+}
+
+.detail-time{
+  font-size:1.1rem;
+  font-weight:600;
+  color:var(--accent);
+  margin-bottom:4px;
+}
+
+.detail-text{
+  font-size:0.95rem;
+  color:var(--text-muted);
+  line-height:1.6;
+}
+
+/* Photo Gallery */
+.gallery-section{
+  background:var(--bg-subtle);
+  padding:80px 0;
+}
+
+.gallery-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+}
+
+.gallery-item{
+  aspect-ratio:1;
+  border-radius:16px;
+  overflow:hidden;
+  position:relative;
+  cursor:pointer;
+  transition:transform 0.3s ease;
+}
+
+.gallery-item:hover{
+  transform:scale(1.03);
+}
+
+.gallery-item:nth-child(1){background:linear-gradient(135deg,#fce7f3,#f9a8d4)}
+.gallery-item:nth-child(2){background:linear-gradient(135deg,#fdf4ff,#fce7f3)}
+.gallery-item:nth-child(3){background:linear-gradient(135deg,#f9a8d4,#ec4899)}
+.gallery-item:nth-child(4){background:linear-gradient(135deg,#fce7f3,#fdf4ff)}
+.gallery-item:nth-child(5){background:linear-gradient(135deg,#ec4899,#be185d)}
+.gallery-item:nth-child(6){background:linear-gradient(135deg,#fdf4ff,#f9a8d4)}
+
+.gallery-item::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpath d='M21 15l-5-5L5 21'/%3E%3C/svg%3E") center/40px no-repeat;
+  opacity:0.3;
+}
+
+.gallery-caption{
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+  padding:16px;
+  background:linear-gradient(transparent,rgba(0,0,0,0.5));
+  color:#fff;
+  font-size:0.85rem;
+  font-weight:500;
+  opacity:0;
+  transform:translateY(10px);
+  transition:all 0.3s ease;
+}
+
+.gallery-item:hover .gallery-caption{
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* Registry */
+.registry-section{
+  text-align:center;
+}
+
+.registry-text{
+  font-size:1.1rem;
+  color:var(--text-muted);
+  margin-bottom:32px;
+  max-width:500px;
+  margin-left:auto;
+  margin-right:auto;
+}
+
+.registry-buttons{
+  display:flex;
+  justify-content:center;
+  gap:16px;
+  flex-wrap:wrap;
+}
+
+.registry-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:16px 32px;
+  background:var(--white);
+  border:2px solid var(--accent-light);
+  border-radius:100px;
+  font-size:1rem;
+  font-weight:600;
+  color:var(--text);
+  text-decoration:none;
+  transition:all 0.3s ease;
+}
+
+.registry-btn:hover{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:#fff;
+  transform:translateY(-3px);
+  box-shadow:var(--shadow);
+}
+
+.registry-btn svg{
+  width:24px;
+  height:24px;
+}
+
+/* Footer */
+footer{
+  text-align:center;
+  padding:60px 20px;
+  background:linear-gradient(180deg,var(--bg) 0%,var(--bg-subtle) 100%);
+}
+
+.footer-names{
+  font-family:'Playfair Display',serif;
+  font-size:2rem;
+  font-style:italic;
+  color:var(--text);
+  margin-bottom:8px;
+}
+
+.footer-tagline{
+  font-size:1rem;
+  color:var(--text-muted);
+}
+
+.footer-hearts{
+  margin-top:24px;
+  font-size:1.5rem;
+  animation:pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.1)}
+}
+
+/* Responsive */
+@media(max-width:768px){
+  .form-row{grid-template-columns:1fr}
+  .gallery-grid{grid-template-columns:repeat(2,1fr)}
+  .countdown{gap:16px}
+  .countdown-value{font-size:2rem}
+  .rsvp-section{padding:32px 24px}
+  .guests-header{padding:20px 24px}
+  .guest-row{padding:14px 24px}
+}
+
+@media(max-width:480px){
+  .gallery-grid{grid-template-columns:1fr 1fr}
+  .countdown{gap:12px}
+  .countdown-value{font-size:1.5rem;min-width:50px}
+  .hero-names{font-size:2.5rem}
+}
+</style>
+</head>
+<body>
+<div class="petals" id="petals"></div>
+
+<!-- Hero Section -->
+<section class="hero">
+  <div class="monogram"></div>
+  <h1 class="hero-names">
+    Sarah
+    <span class="hero-ampersand">&</span>
+    Mike
+  </h1>
+  <p class="hero-date">June 15, 2025</p>
+  <p class="hero-venue">Napa Valley, California</p>
+
+  <div class="countdown" id="countdown">
+    <div class="countdown-item">
+      <span class="countdown-value" id="days">--</span>
+      <span class="countdown-label">Days</span>
+    </div>
+    <div class="countdown-item">
+      <span class="countdown-value" id="hours">--</span>
+      <span class="countdown-label">Hours</span>
+    </div>
+    <div class="countdown-item">
+      <span class="countdown-value" id="minutes">--</span>
+      <span class="countdown-label">Minutes</span>
+    </div>
+    <div class="countdown-item">
+      <span class="countdown-value" id="seconds">--</span>
+      <span class="countdown-label">Seconds</span>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+      <path d="M12 5v14M19 12l-7 7-7-7"/>
+    </svg>
+  </div>
+</section>
+
+<!-- RSVP Form Section -->
+<section class="container">
+  <h2 class="section-title">RSVP</h2>
+  <div class="rsvp-section">
+    <form id="rsvpForm">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Your Name</label>
+          <input type="text" class="form-input" placeholder="Full name" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-input" placeholder="your@email.com" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Will You Attend?</label>
+          <select class="form-select" required>
+            <option value="">Select response...</option>
+            <option value="attending">Joyfully Accept</option>
+            <option value="maybe">Hopefully Can Make It</option>
+            <option value="declined">Regretfully Decline</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">&nbsp;</label>
+          <label class="form-checkbox">
+            <input type="checkbox">
+            <span>Bringing a plus one</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Dietary Restrictions</label>
+        <textarea class="form-textarea" placeholder="Vegetarian, vegan, gluten-free, allergies, etc."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Song Request</label>
+        <input type="text" class="form-input" placeholder="Help us build the perfect playlist!">
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">Send RSVP</button>
+    </form>
+  </div>
+</section>
+
+<!-- Guest Responses Section -->
+<section class="guests-section">
+  <div class="container">
+    <h2 class="section-title">Guest Responses</h2>
+    <div class="guests-card">
+      <div class="guests-header">
+        <div class="guests-counter"><span id="responseCount">87</span> / <span id="totalGuests">142</span> responded</div>
+        <div class="guests-filters">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="attending">Attending</button>
+          <button class="filter-btn" data-filter="pending">Pending</button>
+          <button class="filter-btn" data-filter="declined">Declined</button>
+        </div>
+      </div>
+      <div class="guests-table" id="guestsTable"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Event Details Section -->
+<section class="container">
+  <h2 class="section-title">Event Details</h2>
+  <div class="details-grid">
+    <div class="detail-card">
+      <div class="detail-icon">💒</div>
+      <h3 class="detail-title">Ceremony</h3>
+      <p class="detail-time">4:00 PM</p>
+      <p class="detail-text">Vineyard Chapel<br>1234 Wine Country Road<br>Napa Valley, CA</p>
+    </div>
+    <div class="detail-card">
+      <div class="detail-icon">🥂</div>
+      <h3 class="detail-title">Reception</h3>
+      <p class="detail-time">6:00 PM</p>
+      <p class="detail-text">The Grand Terrace<br>Dinner, Dancing & Celebration<br>Under the Stars</p>
+    </div>
+    <div class="detail-card">
+      <div class="detail-icon">👗</div>
+      <h3 class="detail-title">Dress Code</h3>
+      <p class="detail-time">Cocktail Attire</p>
+      <p class="detail-text">Elegant & comfortable<br>The ceremony is outdoors<br>Flats recommended for grass</p>
+    </div>
+  </div>
+</section>
+
+<!-- Photo Gallery Section -->
+<section class="gallery-section">
+  <div class="container">
+    <h2 class="section-title">Our Story</h2>
+    <div class="gallery-grid">
+      <div class="gallery-item"><span class="gallery-caption">First Date</span></div>
+      <div class="gallery-item"><span class="gallery-caption">The Proposal</span></div>
+      <div class="gallery-item"><span class="gallery-caption">Engagement Party</span></div>
+      <div class="gallery-item"><span class="gallery-caption">Wine Tasting</span></div>
+      <div class="gallery-item"><span class="gallery-caption">Our Puppy, Luna</span></div>
+      <div class="gallery-item"><span class="gallery-caption">Save the Date</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Registry Section -->
+<section class="container registry-section">
+  <h2 class="section-title">Registry</h2>
+  <p class="registry-text">Your presence is the greatest gift of all, but if you wish to honor us with a gift, we've registered at:</p>
+  <div class="registry-buttons">
+    <a href="#" class="registry-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9,22 9,12 15,12 15,22"/>
+      </svg>
+      Crate & Barrel
+    </a>
+    <a href="#" class="registry-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+      </svg>
+      Amazon
+    </a>
+    <a href="#" class="registry-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+      </svg>
+      Honeyfund
+    </a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <p class="footer-names">Sarah & Mike</p>
+  <p class="footer-tagline">We can't wait to celebrate with you!</p>
+  <div class="footer-hearts">💕</div>
+</footer>
+
+<script>
+(function() {
+  // Create floating petals
+  const petalsContainer = document.getElementById('petals');
+  for (let i = 0; i < 20; i++) {
+    const petal = document.createElement('div');
+    petal.className = 'petal';
+    petal.style.left = Math.random() * 100 + '%';
+    petal.style.animationDuration = (8 + Math.random() * 8) + 's';
+    petal.style.animationDelay = Math.random() * 10 + 's';
+    petal.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+    petalsContainer.appendChild(petal);
+  }
+
+  // Countdown timer
+  const weddingDate = new Date('2025-06-15T16:00:00');
+
+  function updateCountdown() {
+    const now = new Date();
+    const diff = weddingDate - now;
+
+    if (diff <= 0) {
+      document.getElementById('days').textContent = '0';
+      document.getElementById('hours').textContent = '0';
+      document.getElementById('minutes').textContent = '0';
+      document.getElementById('seconds').textContent = '0';
+      return;
+    }
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+    document.getElementById('days').textContent = days;
+    document.getElementById('hours').textContent = hours;
+    document.getElementById('minutes').textContent = minutes;
+    document.getElementById('seconds').textContent = seconds;
+  }
+
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  // Guest data
+  const guests = [
+    { name: 'Jennifer Smith', email: 'jennifer@email.com', status: 'attending' },
+    { name: 'Robert Chen', email: 'robert.chen@email.com', status: 'attending' },
+    { name: 'Amanda Wright', email: 'amanda.w@email.com', status: 'pending' },
+    { name: 'David Park', email: 'dpark@email.com', status: 'declined' },
+    { name: 'Emily Johnson', email: 'emily.j@email.com', status: 'attending' },
+    { name: 'Michael Brown', email: 'm.brown@email.com', status: 'attending' },
+    { name: 'Sarah Williams', email: 'swilliams@email.com', status: 'pending' },
+    { name: 'James Miller', email: 'jmiller@email.com', status: 'attending' },
+    { name: 'Lisa Anderson', email: 'lisa.a@email.com', status: 'attending' },
+    { name: 'Christopher Lee', email: 'chris.lee@email.com', status: 'declined' },
+    { name: 'Jessica Taylor', email: 'jtaylor@email.com', status: 'attending' },
+    { name: 'Daniel Martinez', email: 'dmartinez@email.com', status: 'pending' },
+    { name: 'Ashley Garcia', email: 'ashley.g@email.com', status: 'attending' },
+    { name: 'Matthew Wilson', email: 'mwilson@email.com', status: 'attending' },
+    { name: 'Stephanie Moore', email: 'smoore@email.com', status: 'pending' },
+    { name: 'Andrew Thomas', email: 'athomas@email.com', status: 'attending' },
+    { name: 'Nicole Jackson', email: 'njackson@email.com', status: 'attending' },
+    { name: 'Joshua White', email: 'jwhite@email.com', status: 'declined' }
+  ];
+
+  const guestsTable = document.getElementById('guestsTable');
+  let currentFilter = 'all';
+
+  function renderGuests(filter) {
+    guestsTable.innerHTML = '';
+    const filtered = filter === 'all'
+      ? guests
+      : guests.filter(g => g.status === filter);
+
+    filtered.forEach(guest => {
+      const row = document.createElement('div');
+      row.className = 'guest-row';
+      row.innerHTML = `
+        <div>
+          <div class="guest-name">${guest.name}</div>
+          <div class="guest-email">${guest.email}</div>
+        </div>
+        <span class="guest-status ${guest.status}">
+          ${guest.status === 'attending' ? 'Attending' : guest.status === 'pending' ? 'Pending' : 'Declined'}
+        </span>
+      `;
+      guestsTable.appendChild(row);
+    });
+  }
+
+  // Filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      renderGuests(currentFilter);
+    });
+  });
+
+  renderGuests('all');
+
+  // Form submission
+  const form = document.getElementById('rsvpForm');
+  const submitBtn = document.getElementById('submitBtn');
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending...';
+
+    setTimeout(() => {
+      submitBtn.classList.add('success');
+      submitBtn.textContent = '';
+
+      setTimeout(() => {
+        submitBtn.classList.remove('success');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send RSVP';
+        form.reset();
+      }, 3000);
+    }, 1200);
+  });
+})();
+</script>
+</body>
+</html>

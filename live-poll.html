@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Poll - ShareOut Demo</title>
+  <script src="https://shareout.site/sdk/shareout.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 2rem;
+      color: #333;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      margin-bottom: 1.5rem;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      margin-bottom: 0.5rem;
+      color: #1a1a2e;
+    }
+
+    .subtitle {
+      color: #666;
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .question {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #1a1a2e;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 1rem;
+    }
+
+    .option-btn:hover {
+      border-color: #667eea;
+      background: #f8f9ff;
+    }
+
+    .option-btn.voted {
+      border-color: #667eea;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .option-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    .vote-count {
+      font-weight: 600;
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+
+    .results {
+      margin-top: 2rem;
+    }
+
+    .results h2 {
+      font-size: 1rem;
+      color: #666;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .result-item {
+      margin-bottom: 1rem;
+    }
+
+    .result-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    .result-name {
+      font-weight: 500;
+    }
+
+    .result-stats {
+      color: #666;
+    }
+
+    .bar-container {
+      height: 12px;
+      background: #e8e8e8;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      border-radius: 6px;
+      transition: width 0.5s ease;
+    }
+
+    .total-votes {
+      text-align: center;
+      margin-top: 1.5rem;
+      color: #888;
+      font-size: 0.9rem;
+    }
+
+    .admin-section {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .admin-section h2 {
+      font-size: 1rem;
+      color: #666;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .admin-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .admin-form input {
+      padding: 0.75rem 1rem;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .admin-form input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .admin-actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-danger {
+      background: #ff4757;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #ff3344;
+    }
+
+    .btn-secondary {
+      background: #e0e0e0;
+      color: #333;
+    }
+
+    .btn-secondary:hover {
+      background: #d0d0d0;
+    }
+
+    .admin-locked {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .admin-locked input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .status {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      background: white;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .status.connected {
+      color: #27ae60;
+    }
+
+    .status.error {
+      color: #e74c3c;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      color: #666;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Live Poll</h1>
+      <p class="subtitle">Vote and see results update in real-time</p>
+
+      <div id="loading" class="loading">Loading poll...</div>
+
+      <div id="poll" class="hidden">
+        <p id="question" class="question"></p>
+        <div id="options" class="options"></div>
+
+        <div class="results">
+          <h2>Results</h2>
+          <div id="results"></div>
+          <p id="total" class="total-votes"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="admin-locked" class="admin-locked">
+        <input type="password" id="admin-password" placeholder="Admin password">
+        <button class="btn btn-primary" onclick="unlockAdmin()">Unlock</button>
+      </div>
+
+      <div id="admin-panel" class="admin-section hidden">
+        <h2>Admin Panel</h2>
+        <div class="admin-form">
+          <input type="text" id="new-question" placeholder="Poll question">
+          <input type="text" id="new-options" placeholder="Options (comma-separated)">
+        </div>
+        <div class="admin-actions">
+          <button class="btn btn-primary" onclick="updatePoll()">Update Poll</button>
+          <button class="btn btn-danger" onclick="resetVotes()">Reset Votes</button>
+          <button class="btn btn-secondary" onclick="lockAdmin()">Lock</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="status" class="status">Connecting...</div>
+
+  <script>
+    const ADMIN_PASSWORD = 'admin123';
+    const POLL_CONFIG_KEY = 'poll-config';
+    const VOTES_TABLE = 'votes';
+    const REFRESH_INTERVAL = 2000;
+
+    let shareout;
+    let votesTable;
+    let hasVoted = false;
+    let currentConfig = null;
+    let refreshTimer = null;
+
+    async function init() {
+      try {
+        shareout = new ShareOut();
+        votesTable = shareout.table(VOTES_TABLE);
+
+        await loadPollConfig();
+        await loadResults();
+
+        hasVoted = localStorage.getItem('poll-voted') === 'true';
+
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('poll').classList.remove('hidden');
+
+        setStatus('connected', 'Live');
+        startAutoRefresh();
+      } catch (err) {
+        console.error('Init error:', err);
+        setStatus('error', 'Connection failed');
+        document.getElementById('loading').textContent = 'Failed to load poll. Please refresh.';
+      }
+    }
+
+    async function loadPollConfig() {
+      let config = await shareout.json.get(POLL_CONFIG_KEY);
+
+      if (!config) {
+        config = {
+          question: 'What is your favorite programming language?',
+          options: ['JavaScript', 'Python', 'TypeScript', 'Go', 'Rust']
+        };
+        await shareout.json.set(POLL_CONFIG_KEY, config);
+      }
+
+      currentConfig = config;
+      renderPoll(config);
+    }
+
+    function renderPoll(config) {
+      document.getElementById('question').textContent = config.question;
+
+      const optionsEl = document.getElementById('options');
+      optionsEl.innerHTML = '';
+
+      config.options.forEach(option => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `
+          <span class="option-name">${escapeHtml(option)}</span>
+          <span class="vote-count">Vote</span>
+        `;
+        btn.onclick = () => vote(option);
+        if (hasVoted) {
+          btn.disabled = true;
+        }
+        optionsEl.appendChild(btn);
+      });
+
+      document.getElementById('new-question').value = config.question;
+      document.getElementById('new-options').value = config.options.join(', ');
+    }
+
+    async function loadResults() {
+      try {
+        const votes = await votesTable.find({}).exec();
+        const counts = {};
+
+        if (currentConfig) {
+          currentConfig.options.forEach(opt => {
+            counts[opt] = 0;
+          });
+        }
+
+        votes.forEach(vote => {
+          if (counts[vote.option] !== undefined) {
+            counts[vote.option]++;
+          } else {
+            counts[vote.option] = 1;
+          }
+        });
+
+        renderResults(counts, votes.length);
+      } catch (err) {
+        console.error('Load results error:', err);
+      }
+    }
+
+    function renderResults(counts, total) {
+      const resultsEl = document.getElementById('results');
+      resultsEl.innerHTML = '';
+
+      const maxCount = Math.max(...Object.values(counts), 1);
+
+      Object.entries(counts).forEach(([option, count]) => {
+        const percentage = total > 0 ? Math.round((count / total) * 100) : 0;
+        const barWidth = total > 0 ? (count / maxCount) * 100 : 0;
+
+        const item = document.createElement('div');
+        item.className = 'result-item';
+        item.innerHTML = `
+          <div class="result-label">
+            <span class="result-name">${escapeHtml(option)}</span>
+            <span class="result-stats">${count} votes (${percentage}%)</span>
+          </div>
+          <div class="bar-container">
+            <div class="bar-fill" style="width: ${barWidth}%"></div>
+          </div>
+        `;
+        resultsEl.appendChild(item);
+      });
+
+      document.getElementById('total').textContent = `Total: ${total} vote${total !== 1 ? 's' : ''}`;
+    }
+
+    async function vote(option) {
+      if (hasVoted) return;
+
+      try {
+        await votesTable.insert({
+          option: option,
+          timestamp: Date.now(),
+          userAgent: navigator.userAgent.substring(0, 100)
+        });
+
+        hasVoted = true;
+        localStorage.setItem('poll-voted', 'true');
+
+        const buttons = document.querySelectorAll('.option-btn');
+        buttons.forEach(btn => {
+          btn.disabled = true;
+          if (btn.querySelector('.option-name').textContent === option) {
+            btn.classList.add('voted');
+            btn.querySelector('.vote-count').textContent = 'Voted!';
+          }
+        });
+
+        await loadResults();
+      } catch (err) {
+        console.error('Vote error:', err);
+        alert('Failed to submit vote. Please try again.');
+      }
+    }
+
+    function startAutoRefresh() {
+      if (refreshTimer) clearInterval(refreshTimer);
+      refreshTimer = setInterval(loadResults, REFRESH_INTERVAL);
+    }
+
+    function unlockAdmin() {
+      const password = document.getElementById('admin-password').value;
+      if (password === ADMIN_PASSWORD) {
+        document.getElementById('admin-locked').classList.add('hidden');
+        document.getElementById('admin-panel').classList.remove('hidden');
+        document.getElementById('admin-password').value = '';
+      } else {
+        alert('Invalid password');
+      }
+    }
+
+    function lockAdmin() {
+      document.getElementById('admin-panel').classList.add('hidden');
+      document.getElementById('admin-locked').classList.remove('hidden');
+    }
+
+    async function updatePoll() {
+      const question = document.getElementById('new-question').value.trim();
+      const optionsStr = document.getElementById('new-options').value.trim();
+
+      if (!question || !optionsStr) {
+        alert('Please enter a question and options');
+        return;
+      }
+
+      const options = optionsStr.split(',').map(o => o.trim()).filter(o => o);
+
+      if (options.length < 2) {
+        alert('Please enter at least 2 options');
+        return;
+      }
+
+      try {
+        const config = { question, options };
+        await shareout.json.set(POLL_CONFIG_KEY, config);
+        currentConfig = config;
+        renderPoll(config);
+        await loadResults();
+        alert('Poll updated successfully!');
+      } catch (err) {
+        console.error('Update poll error:', err);
+        alert('Failed to update poll');
+      }
+    }
+
+    async function resetVotes() {
+      if (!confirm('Are you sure you want to reset all votes?')) return;
+
+      try {
+        await votesTable.delete({});
+        hasVoted = false;
+        localStorage.removeItem('poll-voted');
+
+        const buttons = document.querySelectorAll('.option-btn');
+        buttons.forEach(btn => {
+          btn.disabled = false;
+          btn.classList.remove('voted');
+          btn.querySelector('.vote-count').textContent = 'Vote';
+        });
+
+        await loadResults();
+        alert('Votes reset successfully!');
+      } catch (err) {
+        console.error('Reset votes error:', err);
+        alert('Failed to reset votes');
+      }
+    }
+
+    function setStatus(type, text) {
+      const statusEl = document.getElementById('status');
+      statusEl.className = `status ${type}`;
+      statusEl.textContent = text;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    init();
+  </script>
+</body>
+</html>

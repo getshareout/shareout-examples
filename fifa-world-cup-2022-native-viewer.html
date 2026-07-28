@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Native ShareOut Slides presentation viewer for FIFA World Cup 2022." />
+  <title>FIFA World Cup 2022 | Native ShareOut Slides</title>
+  <script src="https://shareout.site/sdk/shareout.js?cachebust=202605271142"></script>
+  <style>
+    :root {
+      --maroon: #56042c;
+      --deep: #18000d;
+      --sand: #f3dfb2;
+      --gold: #d4a94d;
+      --cyan: #39d5ff;
+      --white: #fff8eb;
+      --muted: rgba(255, 248, 235, 0.68);
+      --line: rgba(255, 248, 235, 0.22);
+      --panel: rgba(255, 248, 235, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(57, 213, 255, 0.22), transparent 24%),
+        radial-gradient(circle at 90% 8%, rgba(212, 169, 77, 0.24), transparent 26%),
+        linear-gradient(135deg, var(--deep), var(--maroon) 52%, #210915);
+      color: var(--white);
+      font-family: Manrope, system-ui, sans-serif;
+    }
+
+    .app {
+      display: grid;
+      grid-template-rows: 72px minmax(0, 1fr) 6px;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 18px 28px 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .mark {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background:
+        radial-gradient(circle, var(--white) 0 4px, transparent 5px),
+        conic-gradient(from 20deg, var(--gold), var(--sand), var(--cyan), var(--gold));
+      box-shadow: 0 0 34px rgba(212, 169, 77, 0.34);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      cursor: pointer;
+      font: 800 12px/1 Manrope, system-ui, sans-serif;
+      letter-spacing: 0.08em;
+      padding: 12px 15px;
+      text-transform: uppercase;
+    }
+
+    button:hover {
+      background: rgba(255, 248, 235, 0.15);
+    }
+
+    .counter {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .frame {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 22px;
+      min-height: 0;
+      padding: 0 28px 22px;
+    }
+
+    .rail,
+    .stage {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255, 248, 235, 0.12), rgba(255, 248, 235, 0.045));
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.4);
+    }
+
+    .rail {
+      min-height: 0;
+      overflow: auto;
+      border-radius: 28px;
+      padding: 16px;
+    }
+
+    .rail-title {
+      margin: 2px 2px 16px;
+      color: var(--sand);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .thumbs {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .thumb {
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      gap: 12px;
+      align-items: center;
+      width: 100%;
+      border-radius: 18px;
+      background: rgba(0, 0, 0, 0.14);
+      color: var(--muted);
+      padding: 12px;
+      text-align: left;
+    }
+
+    .thumb.active {
+      border-color: rgba(212, 169, 77, 0.48);
+      background: rgba(255, 248, 235, 0.14);
+      color: var(--white);
+    }
+
+    .num {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 12px;
+      background: rgba(255, 248, 235, 0.11);
+      color: var(--gold);
+      font-weight: 900;
+    }
+
+    .stage {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      border-radius: 34px;
+    }
+
+    .slide-shell {
+      position: absolute;
+      inset: 22px;
+      opacity: 0;
+      transform: translateX(24px) scale(0.99);
+      transition: opacity 240ms ease, transform 240ms ease;
+      pointer-events: none;
+    }
+
+    .slide-shell.active {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .slide-shell > * {
+      width: 100%;
+      height: 100%;
+    }
+
+    .progress {
+      background: rgba(255, 248, 235, 0.12);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--gold), var(--cyan));
+      transition: width 220ms ease;
+    }
+
+    .status {
+      display: grid;
+      place-items: center;
+      height: 100%;
+      padding: 40px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .status strong {
+      display: block;
+      color: var(--white);
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .frame {
+        grid-template-columns: 1fr;
+        padding: 0 14px 14px;
+      }
+
+      .rail {
+        display: none;
+      }
+
+      .topbar {
+        padding-inline: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"></span>
+        <span>Native ShareOut Slides / FIFA World Cup 2022</span>
+      </div>
+      <div class="controls">
+        <span class="counter" id="counter">Loading</span>
+        <button type="button" onclick="prevSlide()">Prev</button>
+        <button type="button" onclick="nextSlide()">Next</button>
+        <button type="button" onclick="togglePresent()">Present</button>
+      </div>
+    </header>
+
+    <section class="frame">
+      <aside class="rail">
+        <div class="rail-title">Native Slides</div>
+        <nav class="thumbs" id="thumbs"></nav>
+      </aside>
+      <section class="stage" id="stage">
+        <div class="status">
+          <div>
+            <strong>Loading native ShareOut Slides deck</strong>
+            <span>This viewer is reading slide content from `sdk.slides.view()`.</span>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <div class="progress" aria-hidden="true">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </main>
+
+  <script>
+    const PRESENTATION_ID = "pres_5a92c4cd83e81fea542b87d6";
+    const sdk = new ShareOut({
+      artifactId: "fifa-world-cup-2022-presentation",
+      baseUrl: "https://shareout.site"
+    });
+
+    let presentation = null;
+    let slides = [];
+    let current = 0;
+
+    const stage = document.getElementById("stage");
+    const thumbs = document.getElementById("thumbs");
+    const counter = document.getElementById("counter");
+    const progressFill = document.getElementById("progressFill");
+
+    function slideTitle(slide, index) {
+      const match = slide.content.match(/<h1[^>]*>(.*?)<\/h1>|<h2[^>]*>(.*?)<\/h2>|<div class="title">(.*?)<\/div>/i);
+      const raw = match ? (match[1] || match[2] || match[3] || "") : "";
+      return raw.replace(/<[^>]+>/g, "").trim() || `Slide ${index + 1}`;
+    }
+
+    function render() {
+      stage.innerHTML = slides.map((slide, index) => `
+        <article class="slide-shell ${index === current ? "active" : ""}" data-index="${index}">
+          ${slide.content}
+        </article>
+      `).join("");
+
+      thumbs.innerHTML = slides.map((slide, index) => `
+        <button class="thumb ${index === current ? "active" : ""}" type="button" onclick="goToSlide(${index})">
+          <span class="num">${String(index + 1).padStart(2, "0")}</span>
+          <span>${slideTitle(slide, index)}</span>
+        </button>
+      `).join("");
+
+      updateActive();
+    }
+
+    function updateActive() {
+      document.querySelectorAll(".slide-shell").forEach((el, index) => {
+        el.classList.toggle("active", index === current);
+      });
+      document.querySelectorAll(".thumb").forEach((el, index) => {
+        el.classList.toggle("active", index === current);
+      });
+      counter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+      progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+      window.location.hash = `slide-${current + 1}`;
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      current = index;
+      updateActive();
+    }
+
+    function nextSlide() {
+      goToSlide(Math.min(current + 1, slides.length - 1));
+    }
+
+    function prevSlide() {
+      goToSlide(Math.max(current - 1, 0));
+    }
+
+    function togglePresent() {
+      if (document.fullscreenElement) {
+        document.exitFullscreen();
+      } else {
+        document.documentElement.requestFullscreen();
+      }
+    }
+
+    function initializeFromHash() {
+      const match = window.location.hash.match(/slide-(\d+)/);
+      if (!match) return;
+      const requested = Number(match[1]) - 1;
+      if (requested >= 0) current = requested;
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+        event.preventDefault();
+        nextSlide();
+      }
+      if (event.key === "ArrowLeft" || event.key === "PageUp") {
+        event.preventDefault();
+        prevSlide();
+      }
+      if (event.key.toLowerCase() === "f") {
+        togglePresent();
+      }
+    });
+
+    async function boot() {
+      try {
+        presentation = await sdk.slides.view(PRESENTATION_ID);
+        slides = presentation.slides.list();
+        initializeFromHash();
+        current = Math.min(current, slides.length - 1);
+        render();
+      } catch (error) {
+        stage.innerHTML = `
+          <div class="status">
+            <div>
+              <strong>Could not load native deck</strong>
+              <span>${error && error.message ? error.message : "Unknown ShareOut Slides error"}</span>
+            </div>
+          </div>
+        `;
+        counter.textContent = "Error";
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>

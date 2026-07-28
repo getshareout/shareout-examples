@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2c14e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Field Kit">
+  <link rel="manifest" href="manifest.json">
+  <title>ShareOut Field Kit</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d0e12;
+      --panel: #17181f;
+      --panel-2: #202029;
+      --ink: #fff7df;
+      --muted: #b7b0a4;
+      --gold: #f2c14e;
+      --ember: #ff6b35;
+      --mint: #8fd6c8;
+      --blue: #68b7ff;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overscroll-behavior-y: contain;
+    }
+
+    body {
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 22% -8%, rgba(242, 193, 78, 0.36), transparent 17rem),
+        radial-gradient(circle at 108% 12%, rgba(104, 183, 255, 0.18), transparent 15rem),
+        linear-gradient(180deg, #15120d 0%, #0d0e12 42%);
+    }
+
+    .app {
+      min-height: 100dvh;
+      padding: calc(16px + var(--safe-top)) 16px calc(92px + var(--safe-bottom));
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mark {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--gold), var(--ember));
+      color: #120f0a;
+      font-weight: 950;
+      box-shadow: 0 14px 36px rgba(242, 193, 78, 0.26);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .status-pill {
+      flex: 0 0 auto;
+      padding: 9px 11px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      color: var(--mint);
+      background: rgba(143, 214, 200, 0.08);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .view {
+      display: none;
+      animation: rise 220ms ease both;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      padding: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 30px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04)),
+        rgba(0, 0, 0, 0.2);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+    }
+
+    .hero-card::after {
+      position: absolute;
+      right: -46px;
+      bottom: -54px;
+      width: 160px;
+      height: 160px;
+      border-radius: 999px;
+      background: rgba(242, 193, 78, 0.2);
+      content: "";
+    }
+
+    .hero-card h2 {
+      position: relative;
+      z-index: 1;
+      max-width: 13ch;
+      margin: 0 0 14px;
+      font-size: 42px;
+      line-height: 0.9;
+      letter-spacing: -0.07em;
+    }
+
+    .hero-card p {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      color: rgba(255, 247, 223, 0.72);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .metric,
+    .panel,
+    .task {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.075);
+    }
+
+    .metric {
+      min-height: 112px;
+      padding: 16px;
+    }
+
+    .metric strong {
+      display: block;
+      margin-bottom: 20px;
+      color: var(--gold);
+      font-size: 30px;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .metric span,
+    .task span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .panel {
+      padding: 18px;
+      margin-top: 12px;
+    }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 24px;
+      letter-spacing: -0.04em;
+    }
+
+    .panel p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .task-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .task {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 16px;
+    }
+
+    .task strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 15px;
+    }
+
+    .check {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 999px;
+      color: #10100c;
+      background: var(--mint);
+      font-weight: 950;
+    }
+
+    .install-button {
+      width: 100%;
+      min-height: 54px;
+      border: 0;
+      border-radius: 20px;
+      color: #15110a;
+      background: var(--gold);
+      font: 900 15px/1 ui-sans-serif, system-ui, sans-serif;
+      box-shadow: 0 18px 42px rgba(242, 193, 78, 0.2);
+    }
+
+    .install-button:disabled {
+      color: rgba(255, 247, 223, 0.74);
+      background: var(--panel-2);
+      box-shadow: none;
+    }
+
+    .tip {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 18px;
+      color: rgba(255, 247, 223, 0.76);
+      background: rgba(0, 0, 0, 0.22);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    nav {
+      position: fixed;
+      right: 14px;
+      bottom: calc(12px + var(--safe-bottom));
+      left: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 26px;
+      background: rgba(17, 17, 19, 0.82);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.36);
+    }
+
+    nav button {
+      min-height: 48px;
+      border: 0;
+      border-radius: 20px;
+      color: rgba(255, 247, 223, 0.58);
+      background: transparent;
+      font: 800 12px/1 ui-sans-serif, system-ui, sans-serif;
+    }
+
+    nav button.active {
+      color: #130f0a;
+      background: var(--gold);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .view {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="mark" aria-hidden="true">S</div>
+        <div>
+          <h1>Field Kit</h1>
+          <p>ShareOut mobile PWA demo</p>
+        </div>
+      </div>
+      <div class="status-pill" id="cacheStatus">Online</div>
+    </header>
+
+    <main>
+      <section class="view active" id="today" aria-labelledby="today-title">
+        <div class="hero-card">
+          <h2 id="today-title">A pocket app from one publish call.</h2>
+          <p>Mobile users get this installable shell. Desktop users get the companion overview. ShareOut handles the switch.</p>
+        </div>
+
+        <div class="metrics" aria-label="PWA readiness">
+          <div class="metric"><strong>2</strong><span>Entrypoints</span></div>
+          <div class="metric"><strong>1</strong><span>Generated worker</span></div>
+          <div class="metric"><strong>8</strong><span>Icon sizes</span></div>
+          <div class="metric"><strong>0</strong><span>App framework</span></div>
+        </div>
+
+        <div class="panel">
+          <h2>What to test</h2>
+          <div class="task-list">
+            <div class="task"><div><span>Routing</span><strong>Open `?v=web` and `?v=mobile`.</strong></div><div class="check">✓</div></div>
+            <div class="task"><div><span>Install</span><strong>Use Add to Home Screen on mobile.</strong></div><div class="check">✓</div></div>
+            <div class="task"><div><span>Offline</span><strong>Reload once, then try airplane mode.</strong></div><div class="check">✓</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="kit" aria-labelledby="kit-title">
+        <div class="panel">
+          <h2 id="kit-title">Mobile app anatomy</h2>
+          <p>This page uses safe-area padding, a thumb-friendly tab bar, fast CSS transitions, and local service-worker registration.</p>
+          <div class="task-list">
+            <div class="task"><div><span>Manifest</span><strong>Relative `manifest.json` generated by ShareOut.</strong></div><div class="check">✓</div></div>
+            <div class="task"><div><span>Worker</span><strong>Relative `sw.js` generated from PWA config.</strong></div><div class="check">✓</div></div>
+            <div class="task"><div><span>Shell</span><strong>Standalone display mode and portrait orientation.</strong></div><div class="check">✓</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="install" aria-labelledby="install-title">
+        <div class="panel">
+          <h2 id="install-title">Install check</h2>
+          <p id="installCopy">When the browser exposes the install prompt, this button will open it. On iOS, use the browser share sheet and choose Add to Home Screen.</p>
+          <button class="install-button" id="installButton" disabled>Waiting for install prompt</button>
+          <div class="tip" id="modeTip">Tip: installed PWAs open without browser chrome and keep the same ShareOut URL.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav aria-label="Primary">
+    <button class="active" type="button" data-view="today">Today</button>
+    <button type="button" data-view="kit">Kit</button>
+    <button type="button" data-view="install">Install</button>
+  </nav>
+
+  <script>
+    const views = [...document.querySelectorAll(".view")];
+    const tabs = [...document.querySelectorAll("nav button")];
+    const status = document.getElementById("cacheStatus");
+    const installButton = document.getElementById("installButton");
+    let deferredPrompt = null;
+
+    function showView(id) {
+      views.forEach(view => view.classList.toggle("active", view.id === id));
+      tabs.forEach(tab => tab.classList.toggle("active", tab.dataset.view === id));
+      if (navigator.vibrate) navigator.vibrate(8);
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener("click", () => showView(tab.dataset.view));
+    });
+
+    function updateNetworkStatus() {
+      status.textContent = navigator.onLine ? "Online" : "Offline";
+      status.style.color = navigator.onLine ? "var(--mint)" : "var(--gold)";
+    }
+
+    window.addEventListener("online", updateNetworkStatus);
+    window.addEventListener("offline", updateNetworkStatus);
+    updateNetworkStatus();
+
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      deferredPrompt = event;
+      installButton.disabled = false;
+      installButton.textContent = "Install Field Kit";
+    });
+
+    installButton.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installButton.disabled = true;
+      installButton.textContent = "Install prompt handled";
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", async () => {
+        try {
+          await navigator.serviceWorker.register("sw.js");
+          status.textContent = navigator.onLine ? "Cached" : "Offline";
+        } catch {
+          status.textContent = "No cache";
+        }
+      });
+    }
+  </script>
+</body>
+</html>

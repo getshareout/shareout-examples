@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShareOut Mobile PWA Showcase</title>
+  <meta name="description" content="A compact desktop companion page for the ShareOut mobile PWA showcase.">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f7f3e8;
+      --muted: #b7ad9a;
+      --paper: #11100d;
+      --panel: rgba(255, 248, 226, 0.08);
+      --line: rgba(255, 248, 226, 0.18);
+      --gold: #f2c14e;
+      --ember: #ff6b35;
+      --mint: #8fd6c8;
+      --blue: #5ab1ff;
+      --shadow: 0 30px 90px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(242, 193, 78, 0.26), transparent 32rem),
+        radial-gradient(circle at 84% 18%, rgba(90, 177, 255, 0.24), transparent 28rem),
+        linear-gradient(135deg, #18140d 0%, #0f1116 48%, #15100d 100%);
+      color: var(--ink);
+      font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+    }
+
+    body::before {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      content: "";
+      opacity: 0.28;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: linear-gradient(to bottom, black, transparent 88%);
+    }
+
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 56px 0;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.18);
+      color: var(--mint);
+      font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--gold);
+      box-shadow: 0 0 18px var(--gold);
+      content: "";
+    }
+
+    h1 {
+      max-width: 760px;
+      margin: 24px 0 18px;
+      font-size: clamp(52px, 9vw, 118px);
+      line-height: 0.86;
+      letter-spacing: -0.075em;
+    }
+
+    .lede {
+      max-width: 650px;
+      margin: 0;
+      color: var(--muted);
+      font: 18px/1.7 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 0 18px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      color: #12100c;
+      background: var(--gold);
+      font: 800 14px/1 ui-sans-serif, system-ui, sans-serif;
+      text-decoration: none;
+    }
+
+    .button.secondary {
+      border-color: var(--line);
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .phone {
+      position: relative;
+      min-height: 680px;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 46px;
+      background: linear-gradient(150deg, #242019, #08090c);
+      box-shadow: var(--shadow);
+    }
+
+    .phone::before {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      width: 96px;
+      height: 22px;
+      border-radius: 999px;
+      background: #08090c;
+      transform: translateX(-50%);
+      content: "";
+      z-index: 3;
+    }
+
+    .screen {
+      height: 100%;
+      min-height: 644px;
+      overflow: hidden;
+      border-radius: 32px;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(242, 193, 78, 0.36), transparent 16rem),
+        linear-gradient(180deg, #1f1a12, #0b0d12);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 34px 20px 20px;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .mobile-card {
+      margin-top: 18px;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .mobile-card h2 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+    }
+
+    .mobile-card p,
+    .tile p {
+      margin: 0;
+      color: rgba(247, 243, 232, 0.68);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .tile-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .tile {
+      min-height: 96px;
+      padding: 14px;
+      border-radius: 20px;
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .tile strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--gold);
+      font-size: 20px;
+    }
+
+    .tabbar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 20px;
+      padding: 8px;
+      border-radius: 24px;
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    .tabbar span {
+      padding: 11px 4px;
+      border-radius: 18px;
+      color: rgba(247, 243, 232, 0.65);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .tabbar span:first-child {
+      color: #120f0a;
+      background: var(--gold);
+      font-weight: 800;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 52px;
+    }
+
+    .feature {
+      min-height: 210px;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+    }
+
+    .feature span {
+      color: var(--gold);
+      font: 800 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .feature h2 {
+      margin: 54px 0 10px;
+      font-size: 26px;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .feature p {
+      margin: 0;
+      color: var(--muted);
+      font: 15px/1.6 ui-sans-serif, system-ui, sans-serif;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        padding: 32px 0;
+      }
+
+      .hero,
+      .feature-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .phone {
+        width: min(360px, 100%);
+        margin: 0 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div>
+        <div class="eyebrow">ShareOut Mobile PWA</div>
+        <h1 id="title">Installable artifacts, shipped from plain HTML.</h1>
+        <p class="lede">
+          This example publishes a desktop artifact, a separate mobile entrypoint, and generated PWA metadata in one ShareOut publish call. Open it on a phone or force the mobile route to see the app shell.
+        </p>
+        <div class="actions" aria-label="Showcase links">
+          <a class="button" href="?v=mobile">Open mobile version</a>
+          <a class="button secondary" href="manifest.json">View generated manifest</a>
+        </div>
+      </div>
+
+      <aside class="phone" aria-label="Mobile app preview">
+        <div class="screen">
+          <div class="mobile-card">
+            <h2>Field Kit</h2>
+            <p>A tiny app for launch teams to track install readiness, cache status, and mobile-specific ShareOut features.</p>
+            <div class="tile-grid">
+              <div class="tile"><strong>3</strong><p>Mobile tabs</p></div>
+              <div class="tile"><strong>PWA</strong><p>Manifest + worker</p></div>
+              <div class="tile"><strong>Offline</strong><p>Core shell cached</p></div>
+              <div class="tile"><strong>Touch</strong><p>Designed thumb-first</p></div>
+            </div>
+            <div class="tabbar" aria-hidden="true">
+              <span>Today</span>
+              <span>Kit</span>
+              <span>Install</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="feature-grid" aria-label="PWA capabilities">
+      <article class="feature">
+        <span>01</span>
+        <h2>Dual-mode routing</h2>
+        <p>Desktop browsers receive this overview page. Mobile user agents receive the app entrypoint, with `?v=mobile` available for testing.</p>
+      </article>
+      <article class="feature">
+        <span>02</span>
+        <h2>Install metadata</h2>
+        <p>The publish payload includes a generated PNG icon, theme colors, display mode, and a mobile-first start URL.</p>
+      </article>
+      <article class="feature">
+        <span>03</span>
+        <h2>Offline shell</h2>
+        <p>ShareOut generates `sw.js` from the PWA config so the artifact can cache its core application shell.</p>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

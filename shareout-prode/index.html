@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prode — ShareOut</title>
+    <meta name="description" content="Prode simple con grupos, pronósticos y tabla de posiciones. Hecho con ShareOut." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#0b1020;
+        --panel:rgba(255,255,255,.06);
+        --panel2:rgba(255,255,255,.08);
+        --border:rgba(255,255,255,.12);
+        --text:#eef2ff;
+        --muted:rgba(238,242,255,.72);
+        --muted2:rgba(238,242,255,.55);
+        --accent:#7c3aed;
+        --accent2:#4f46e5;
+        --good:#22c55e;
+        --bad:#ef4444;
+        --warn:#f59e0b;
+        --shadow: 0 16px 60px rgba(0,0,0,.45);
+        --radius: 18px;
+      }
+      *{box-sizing:border-box}
+      html,body{height:100%}
+      body{
+        margin:0;
+        font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+        background:
+          radial-gradient(1100px 700px at 15% 10%, rgba(124,58,237,.35), transparent 55%),
+          radial-gradient(900px 600px at 85% 15%, rgba(79,70,229,.30), transparent 55%),
+          radial-gradient(800px 500px at 55% 90%, rgba(34,197,94,.18), transparent 60%),
+          var(--bg);
+        color:var(--text);
+        -webkit-font-smoothing:antialiased;
+        -moz-osx-font-smoothing:grayscale;
+      }
+      a{color:inherit}
+      .wrap{max-width:1100px;margin:0 auto;padding:28px 18px 56px}
+      header{
+        display:flex;
+        align-items:flex-start;
+        justify-content:space-between;
+        gap:18px;
+        padding:18px 18px 0;
+      }
+      .brand{
+        display:flex;flex-direction:column;gap:8px;
+      }
+      .logo{
+        display:inline-flex;align-items:center;gap:10px;
+        font-weight:800;letter-spacing:-.03em;
+        font-size:18px;
+      }
+      .logo .dot{
+        width:10px;height:10px;border-radius:50%;
+        background:linear-gradient(135deg,var(--accent),var(--accent2));
+        box-shadow:0 0 0 5px rgba(124,58,237,.18);
+      }
+      .sub{color:var(--muted);font-size:13px;line-height:1.35;max-width:520px}
+      .pillrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+      .pill{
+        display:inline-flex;align-items:center;gap:8px;
+        padding:8px 10px;border:1px solid var(--border);
+        background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+        border-radius:999px;
+        color:var(--muted);
+        font-size:12px;
+      }
+      .pill b{color:var(--text);font-weight:600}
+
+      .grid{
+        display:grid;
+        grid-template-columns: 1.15fr .85fr;
+        gap:14px;
+        margin-top:16px;
+      }
+      @media (max-width: 980px){
+        .grid{grid-template-columns:1fr}
+        header{flex-direction:column}
+        .pillrow{justify-content:flex-start}
+      }
+
+      .card{
+        background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+        border:1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow:hidden;
+      }
+      .card .hd{
+        display:flex;align-items:center;justify-content:space-between;gap:12px;
+        padding:14px 16px;
+        border-bottom:1px solid rgba(255,255,255,.10);
+        background:rgba(0,0,0,.08);
+      }
+      .card .hd h2{margin:0;font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+      .card .bd{padding:14px 16px}
+
+      .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+      .row > *{flex:1}
+      .row .tight{flex:0 0 auto}
+      label{display:block;font-size:12px;color:var(--muted2);margin-bottom:6px}
+      input,select,button{
+        font:inherit;
+        color:var(--text);
+        background:rgba(255,255,255,.06);
+        border:1px solid rgba(255,255,255,.14);
+        border-radius:12px;
+        padding:10px 12px;
+        outline:none;
+      }
+      input::placeholder{color:rgba(238,242,255,.45)}
+      button{
+        cursor:pointer;
+        font-weight:600;
+        background:linear-gradient(135deg, rgba(124,58,237,.95), rgba(79,70,229,.95));
+        border:1px solid rgba(255,255,255,.16);
+        box-shadow:0 12px 30px rgba(124,58,237,.20);
+        transition:transform .12s ease, filter .12s ease;
+      }
+      button:hover{transform:translateY(-1px);filter:saturate(1.05)}
+      button.secondary{
+        background:rgba(255,255,255,.06);
+        box-shadow:none;
+      }
+      button.danger{
+        background:rgba(239,68,68,.15);
+        border-color:rgba(239,68,68,.35);
+        box-shadow:none;
+      }
+      .hint{margin-top:10px;color:var(--muted2);font-size:12px;line-height:1.45}
+      .err{color:#fecaca}
+      .ok{color:#bbf7d0}
+
+      .tabs{display:flex;gap:8px;flex-wrap:wrap}
+      .tab{
+        padding:8px 10px;border-radius:999px;
+        border:1px solid rgba(255,255,255,.12);
+        background:rgba(255,255,255,.05);
+        color:var(--muted);
+        font-size:12px;
+        cursor:pointer;
+      }
+      .tab.active{
+        color:var(--text);
+        border-color:rgba(124,58,237,.55);
+        background:rgba(124,58,237,.18);
+      }
+
+      .match{
+        display:grid;
+        grid-template-columns: 1.2fr 0.65fr;
+        gap:12px;
+        padding:12px 12px;
+        border:1px solid rgba(255,255,255,.10);
+        border-radius:14px;
+        background:rgba(0,0,0,.12);
+        margin-bottom:10px;
+      }
+      .mleft{display:flex;flex-direction:column;gap:6px}
+      .mteams{display:flex;align-items:center;justify-content:space-between;gap:10px}
+      .team{font-weight:700}
+      .vs{color:var(--muted2);font-weight:600}
+      .meta{display:flex;gap:8px;flex-wrap:wrap}
+      .badge{
+        font-size:11px;color:var(--muted);
+        padding:5px 8px;border-radius:999px;
+        background:rgba(255,255,255,.06);
+        border:1px solid rgba(255,255,255,.10);
+      }
+      .badge.good{color:#bbf7d0;border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.10)}
+      .badge.warn{color:#fde68a;border-color:rgba(245,158,11,.40);background:rgba(245,158,11,.12)}
+      .badge.bad{color:#fecaca;border-color:rgba(239,68,68,.40);background:rgba(239,68,68,.12)}
+      .mright{display:flex;flex-direction:column;gap:10px;align-items:stretch;justify-content:center}
+      .scoreline{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+      .scoreline input{
+        width:64px;text-align:center;font-weight:800;
+        padding:10px 8px;border-radius:12px;
+      }
+      .scoreline .sep{color:var(--muted2);font-weight:800}
+      .mini{font-size:11px;color:var(--muted2);text-align:right}
+      .list{display:flex;flex-direction:column;gap:10px}
+
+      table{width:100%;border-collapse:separate;border-spacing:0 10px}
+      th{
+        text-align:left;font-size:12px;color:var(--muted2);
+        font-weight:600;padding:0 10px;
+      }
+      td{
+        padding:12px 10px;
+        background:rgba(0,0,0,.12);
+        border-top:1px solid rgba(255,255,255,.10);
+        border-bottom:1px solid rgba(255,255,255,.10);
+      }
+      td:first-child{
+        border-left:1px solid rgba(255,255,255,.10);
+        border-top-left-radius:14px;border-bottom-left-radius:14px;
+      }
+      td:last-child{
+        border-right:1px solid rgba(255,255,255,.10);
+        border-top-right-radius:14px;border-bottom-right-radius:14px;
+        text-align:right;
+      }
+      .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}
+
+      .footer{
+        margin-top:14px;
+        display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+        color:var(--muted2);font-size:12px;
+        padding:0 18px;
+      }
+      .kbd{
+        padding:2px 7px;border-radius:8px;border:1px solid rgba(255,255,255,.14);
+        background:rgba(0,0,0,.18);
+        color:var(--muted);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        font-size:11px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="brand">
+          <div class="logo"><span class="dot"></span> Prode</div>
+          <div class="sub">
+            MVP con <b>grupos</b>, <b>pronósticos</b> y <b>tabla de posiciones</b>.
+            Guardado persistente con ShareOut Tables.
+          </div>
+        </div>
+        <div class="pillrow">
+          <div class="pill"><span>Grupo:</span> <b id="pillGroup">—</b></div>
+          <div class="pill"><span>Jugador:</span> <b id="pillMe">—</b></div>
+          <div class="pill"><span>Modo:</span> <b id="pillMode">Prode</b></div>
+        </div>
+      </header>
+
+      <div class="grid">
+        <div class="card">
+          <div class="hd">
+            <h2 id="mainTitle">Partidos</h2>
+            <div class="tabs">
+              <button class="tab active" id="tabProde" type="button">Prode</button>
+              <button class="tab" id="tabTabla" type="button">Tabla</button>
+              <button class="tab" id="tabAdmin" type="button">Admin</button>
+            </div>
+          </div>
+          <div class="bd">
+            <div id="viewProde">
+              <div class="hint" id="hintProde"></div>
+              <div class="list" id="matches"></div>
+            </div>
+
+            <div id="viewTabla" style="display:none">
+              <div class="hint">Puntaje simple: <b>3</b> por resultado (G/E/P), <b>+2</b> extra si clavás el marcador exacto.</div>
+              <div style="height:10px"></div>
+              <div id="tablaWrap"></div>
+            </div>
+
+            <div id="viewAdmin" style="display:none">
+              <div class="hint">
+                Admin te deja cargar resultados finales. Por ahora es “soft-admin”: cualquiera puede hacerlo.
+                Si querés, después lo cerramos con colaboradores o password.
+              </div>
+              <div style="height:10px"></div>
+              <div class="list" id="adminMatches"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <h2>Setup</h2>
+            <div class="mono" style="color:var(--muted2);font-size:12px" id="status">Conectando…</div>
+          </div>
+          <div class="bd">
+            <div class="row">
+              <div>
+                <label for="meName">Tu nombre</label>
+                <input id="meName" placeholder="Ej: Leo" />
+              </div>
+              <div class="tight">
+                <label>&nbsp;</label>
+                <button id="saveMe" type="button">Guardar</button>
+              </div>
+            </div>
+
+            <div style="height:12px"></div>
+
+            <div class="row">
+              <div>
+                <label for="groupCode">Código de grupo</label>
+                <input id="groupCode" class="mono" placeholder="Ej: 3f5c…" />
+              </div>
+              <div class="tight">
+                <label>&nbsp;</label>
+                <button id="joinGroup" type="button">Unirme</button>
+              </div>
+            </div>
+
+            <div style="height:10px"></div>
+            <div class="row">
+              <div>
+                <label for="groupName">Crear grupo</label>
+                <input id="groupName" placeholder="Ej: Amigos del barrio" />
+              </div>
+              <div class="tight">
+                <label>&nbsp;</label>
+                <button id="createGroup" type="button">Crear</button>
+              </div>
+            </div>
+
+            <div class="hint" id="hintGroup"></div>
+
+            <div style="height:14px"></div>
+            <div class="row">
+              <button id="copyLink" type="button" class="secondary">Copiar link del grupo</button>
+              <button id="resetLocal" type="button" class="danger">Salir del grupo</button>
+            </div>
+
+            <div style="height:14px"></div>
+            <div class="hint">
+              Consejo: para probar localmente, ShareOut entra en <b>mock mode</b> y guarda en localStorage.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <div>Hecho con ShareOut Tables + JSON.</div>
+        <div>Atajos: <span class="kbd">G</span> copiar grupo, <span class="kbd">T</span> tabla, <span class="kbd">P</span> prode.</div>
+      </div>
+    </div>
+
+    <!-- ShareOut SDK (recomendado por la skill) -->
+    <script src="https://shareout.site/sdk/shareout.js"></script>
+    <script>
+      const sdk = new ShareOut();
+
+      const $ = (id) => document.getElementById(id);
+      const elStatus = $('status');
+      const pillGroup = $('pillGroup');
+      const pillMe = $('pillMe');
+      const pillMode = $('pillMode');
+
+      const tabProde = $('tabProde');
+      const tabTabla = $('tabTabla');
+      const tabAdmin = $('tabAdmin');
+      const viewProde = $('viewProde');
+      const viewTabla = $('viewTabla');
+      const viewAdmin = $('viewAdmin');
+      const mainTitle = $('mainTitle');
+
+      const matchesEl = $('matches');
+      const adminMatchesEl = $('adminMatches');
+      const tablaWrap = $('tablaWrap');
+      const hintProde = $('hintProde');
+      const hintGroup = $('hintGroup');
+
+      const meNameEl = $('meName');
+      const groupCodeEl = $('groupCode');
+      const groupNameEl = $('groupName');
+
+      const TABLES = {
+        groups: sdk.table('prode_groups'),
+        members: sdk.table('prode_members'),
+        matches: sdk.table('prode_matches'),
+        predictions: sdk.table('prode_predictions'),
+      };
+
+      const state = {
+        me: null,      // { id, name }
+        groupId: null, // group id (uuid)
+        group: null,   // group row
+        matches: [],
+        myPredByMatchId: new Map(),
+      };
+
+      async function findOne(table, filter) {
+        const rows = await table.find(filter || {}).limit(1).exec();
+        return rows && rows.length ? rows[0] : null;
+      }
+
+      function uid() {
+        if (crypto?.randomUUID) return crypto.randomUUID();
+        return 'id_' + Math.random().toString(16).slice(2) + Date.now().toString(16);
+      }
+
+      function fmtKickoff(iso) {
+        if (!iso) return '—';
+        try {
+          const d = new Date(iso);
+          return d.toLocaleString('es-AR', { weekday:'short', month:'short', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+        } catch {
+          return iso;
+        }
+      }
+
+      function winnerLabel(h, a) {
+        if (h == null || a == null) return null;
+        if (h > a) return 'H';
+        if (a > h) return 'A';
+        return 'D';
+      }
+
+      function computePoints(pred, match) {
+        if (!match || match.homeScore == null || match.awayScore == null) return 0;
+        if (!pred || pred.homePred == null || pred.awayPred == null) return 0;
+        const res = winnerLabel(match.homeScore, match.awayScore);
+        const p = winnerLabel(pred.homePred, pred.awayPred);
+        let pts = (res && p && res === p) ? 3 : 0;
+        if (match.homeScore === pred.homePred && match.awayScore === pred.awayPred) pts += 2;
+        return pts;
+      }
+
+      function setTab(tab) {
+        const isProde = tab === 'prode';
+        const isTabla = tab === 'tabla';
+        const isAdmin = tab === 'admin';
+
+        tabProde.classList.toggle('active', isProde);
+        tabTabla.classList.toggle('active', isTabla);
+        tabAdmin.classList.toggle('active', isAdmin);
+
+        viewProde.style.display = isProde ? '' : 'none';
+        viewTabla.style.display = isTabla ? '' : 'none';
+        viewAdmin.style.display = isAdmin ? '' : 'none';
+
+        if (isProde) { mainTitle.textContent = 'Partidos'; pillMode.textContent = 'Prode'; }
+        if (isTabla) { mainTitle.textContent = 'Tabla'; pillMode.textContent = 'Tabla'; }
+        if (isAdmin) { mainTitle.textContent = 'Admin'; pillMode.textContent = 'Admin'; }
+      }
+
+      tabProde.addEventListener('click', () => setTab('prode'));
+      tabTabla.addEventListener('click', async () => { setTab('tabla'); await renderTabla(); });
+      tabAdmin.addEventListener('click', async () => { setTab('admin'); await renderAdmin(); });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        const k = e.key.toLowerCase();
+        if (k === 'p') setTab('prode');
+        if (k === 't') tabTabla.click();
+        if (k === 'g') copyGroupLink();
+      });
+
+      async function ensureSeedMatches() {
+        const count = await TABLES.matches.count({});
+        if (count > 0) return;
+        const now = Date.now();
+        const seed = [
+          { matchId:'m1', stage:'Grupo', home:'Argentina', away:'México', kickoff:new Date(now + 36e5*24).toISOString(), homeScore:null, awayScore:null },
+          { matchId:'m2', stage:'Grupo', home:'Brasil', away:'España', kickoff:new Date(now + 36e5*48).toISOString(), homeScore:null, awayScore:null },
+          { matchId:'m3', stage:'Grupo', home:'Francia', away:'Alemania', kickoff:new Date(now + 36e5*72).toISOString(), homeScore:null, awayScore:null },
+          { matchId:'m4', stage:'Grupo', home:'Inglaterra', away:'Italia', kickoff:new Date(now + 36e5*96).toISOString(), homeScore:null, awayScore:null },
+        ];
+        await TABLES.matches.insertMany(seed);
+      }
+
+      async function loadMe() {
+        const saved = await sdk.json.get('prode_me');
+        if (saved && saved.id && saved.name) {
+          state.me = saved;
+          meNameEl.value = saved.name;
+        } else {
+          state.me = { id: uid(), name: '' };
+        }
+        pillMe.textContent = state.me.name || '—';
+      }
+
+      async function saveMe(name) {
+        const trimmed = (name || '').trim();
+        state.me = { id: state.me?.id || uid(), name: trimmed };
+        await sdk.json.set('prode_me', state.me);
+        pillMe.textContent = trimmed || '—';
+      }
+
+      async function loadGroup() {
+        const groupId = await sdk.json.get('prode_groupId');
+        if (groupId) {
+          state.groupId = groupId;
+          groupCodeEl.value = groupId;
+          await refreshGroup();
+        } else {
+          state.groupId = null;
+          state.group = null;
+        }
+        pillGroup.textContent = state.group?.name ? state.group.name : (state.groupId ? state.groupId.slice(0,6) + '…' : '—');
+      }
+
+      async function refreshGroup() {
+        if (!state.groupId) { state.group = null; return; }
+        state.group = await findOne(TABLES.groups, { id: state.groupId });
+      }
+
+      async function joinGroup(groupId) {
+        const gid = (groupId || '').trim();
+        if (!gid) throw new Error('Ingresá un código de grupo.');
+        const g = await findOne(TABLES.groups, { id: gid });
+        if (!g) throw new Error('Ese grupo no existe (todavía).');
+        state.groupId = gid;
+        state.group = g;
+        await sdk.json.set('prode_groupId', gid);
+        pillGroup.textContent = g.name || (gid.slice(0,6) + '…');
+        await ensureMember();
+        await reloadAll();
+      }
+
+      async function createGroup(name) {
+        const trimmed = (name || '').trim();
+        if (!trimmed) throw new Error('Poné un nombre de grupo.');
+        const id = uid();
+        const g = await TABLES.groups.insert({ id, name: trimmed, createdAt: new Date().toISOString() });
+        await joinGroup(g.id);
+        hintGroup.innerHTML = `<span class="ok">Grupo creado.</span> Código: <span class="mono">${g.id}</span>`;
+      }
+
+      async function ensureMember() {
+        if (!state.groupId || !state.me?.id) return;
+        const existing = await findOne(TABLES.members, { groupId: state.groupId, userId: state.me.id });
+        if (existing) return;
+        await TABLES.members.insert({
+          groupId: state.groupId,
+          userId: state.me.id,
+          name: state.me.name || 'Jugador',
+          joinedAt: new Date().toISOString(),
+        });
+      }
+
+      async function loadMatches() {
+        state.matches = await TABLES.matches.find({}).sort('kickoff','asc').exec();
+      }
+
+      async function loadMyPredictions() {
+        state.myPredByMatchId = new Map();
+        if (!state.groupId || !state.me?.id) return;
+        const rows = await TABLES.predictions.find({ groupId: state.groupId, userId: state.me.id }).exec();
+        for (const r of rows) state.myPredByMatchId.set(r.matchId, r);
+      }
+
+      function renderMatches() {
+        const canPlay = !!(state.groupId && state.me?.name);
+        hintProde.innerHTML = canPlay
+          ? `Listo. Pronosticá y se guarda al instante.`
+          : `Para jugar: guardá tu nombre y uníte (o creá) un grupo.`;
+
+        matchesEl.innerHTML = '';
+        for (const m of state.matches) {
+          const pred = state.myPredByMatchId.get(m.matchId) || null;
+          const resReady = m.homeScore != null && m.awayScore != null;
+          const pts = pred ? computePoints(pred, m) : 0;
+          const badge = resReady
+            ? `<span class="badge ${pts>=3 ? 'good' : 'bad'}">+${pts} pts</span>`
+            : `<span class="badge warn">sin resultado</span>`;
+
+          const div = document.createElement('div');
+          div.className = 'match';
+          div.innerHTML = `
+            <div class="mleft">
+              <div class="mteams">
+                <div class="team">${escapeHtml(m.home)}</div>
+                <div class="vs">vs</div>
+                <div class="team">${escapeHtml(m.away)}</div>
+              </div>
+              <div class="meta">
+                <span class="badge">${escapeHtml(m.stage || 'Partido')}</span>
+                <span class="badge">${escapeHtml(fmtKickoff(m.kickoff))}</span>
+                ${resReady ? `<span class="badge good">Final: ${m.homeScore}-${m.awayScore}</span>` : ''}
+                ${badge}
+              </div>
+            </div>
+            <div class="mright">
+              <div class="scoreline">
+                <input inputmode="numeric" pattern="[0-9]*" data-side="h" placeholder="0" value="${pred?.homePred ?? ''}" ${canPlay ? '' : 'disabled'} />
+                <span class="sep">—</span>
+                <input inputmode="numeric" pattern="[0-9]*" data-side="a" placeholder="0" value="${pred?.awayPred ?? ''}" ${canPlay ? '' : 'disabled'} />
+              </div>
+              <div class="mini">${canPlay ? 'Se guarda automáticamente' : 'Bloqueado'}</div>
+            </div>
+          `;
+
+          const [hInput, aInput] = div.querySelectorAll('input');
+          const onChange = async () => {
+            const h = parseNullableInt(hInput.value);
+            const a = parseNullableInt(aInput.value);
+            if (!state.groupId || !state.me?.id) return;
+            if (h == null || a == null) return; // guardamos solo si ambos están
+            await upsertPrediction(m.matchId, h, a);
+            await loadMyPredictions();
+            renderMatches();
+          };
+          hInput.addEventListener('change', onChange);
+          aInput.addEventListener('change', onChange);
+
+          matchesEl.appendChild(div);
+        }
+      }
+
+      async function upsertPrediction(matchId, homePred, awayPred) {
+        const existing = await findOne(TABLES.predictions, { groupId: state.groupId, userId: state.me.id, matchId });
+        const payload = {
+          groupId: state.groupId,
+          userId: state.me.id,
+          name: state.me.name,
+          matchId,
+          homePred,
+          awayPred,
+          updatedAt: new Date().toISOString(),
+        };
+        if (existing?._id) {
+          await TABLES.predictions.updateById(existing._id, payload);
+        } else {
+          await TABLES.predictions.insert(payload);
+        }
+      }
+
+      async function renderTabla() {
+        if (!state.groupId) {
+          tablaWrap.innerHTML = `<div class="hint err">Unite a un grupo para ver la tabla.</div>`;
+          return;
+        }
+
+        const members = await TABLES.members.find({ groupId: state.groupId }).exec();
+        const preds = await TABLES.predictions.find({ groupId: state.groupId }).exec();
+        const predByUser = new Map();
+        for (const p of preds) {
+          if (!predByUser.has(p.userId)) predByUser.set(p.userId, []);
+          predByUser.get(p.userId).push(p);
+        }
+
+        const matchById = new Map(state.matches.map(m => [m.matchId, m]));
+
+        const rows = members.map(mem => {
+          const list = predByUser.get(mem.userId) || [];
+          let total = 0;
+          for (const pr of list) {
+            const m = matchById.get(pr.matchId);
+            total += computePoints(pr, m);
+          }
+          return {
+            userId: mem.userId,
+            name: mem.name || 'Jugador',
+            total,
+          };
+        }).sort((a,b) => b.total - a.total || a.name.localeCompare(b.name));
+
+        const meId = state.me?.id;
+
+        tablaWrap.innerHTML = `
+          <table>
+            <thead>
+              <tr><th>Jugador</th><th>Puntos</th></tr>
+            </thead>
+            <tbody>
+              ${rows.map(r => `
+                <tr>
+                  <td>${escapeHtml(r.name)} ${r.userId === meId ? '<span class="badge">vos</span>' : ''}</td>
+                  <td class="mono">${r.total}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      async function renderAdmin() {
+        adminMatchesEl.innerHTML = '';
+        for (const m of state.matches) {
+          const resReady = m.homeScore != null && m.awayScore != null;
+          const badge = resReady ? `<span class="badge good">Final cargado</span>` : `<span class="badge warn">Sin final</span>`;
+
+          const div = document.createElement('div');
+          div.className = 'match';
+          div.innerHTML = `
+            <div class="mleft">
+              <div class="mteams">
+                <div class="team">${escapeHtml(m.home)}</div>
+                <div class="vs">vs</div>
+                <div class="team">${escapeHtml(m.away)}</div>
+              </div>
+              <div class="meta">
+                <span class="badge">${escapeHtml(m.stage || 'Partido')}</span>
+                <span class="badge">${escapeHtml(fmtKickoff(m.kickoff))}</span>
+                ${badge}
+              </div>
+            </div>
+            <div class="mright">
+              <div class="scoreline">
+                <input inputmode="numeric" pattern="[0-9]*" placeholder="0" value="${m.homeScore ?? ''}" />
+                <span class="sep">—</span>
+                <input inputmode="numeric" pattern="[0-9]*" placeholder="0" value="${m.awayScore ?? ''}" />
+              </div>
+              <div class="row" style="justify-content:flex-end">
+                <button class="secondary" data-action="save" type="button">Guardar final</button>
+                <button class="danger" data-action="clear" type="button">Borrar</button>
+              </div>
+            </div>
+          `;
+          const inputs = div.querySelectorAll('input');
+          const [hInput, aInput] = inputs;
+          div.querySelector('[data-action="save"]').addEventListener('click', async () => {
+            const h = parseNullableInt(hInput.value);
+            const a = parseNullableInt(aInput.value);
+            if (h == null || a == null) return;
+            await TABLES.matches.updateById(m._id, { homeScore: h, awayScore: a });
+            await reloadAll();
+            await renderAdmin();
+          });
+          div.querySelector('[data-action="clear"]').addEventListener('click', async () => {
+            await TABLES.matches.updateById(m._id, { homeScore: null, awayScore: null });
+            await reloadAll();
+            await renderAdmin();
+          });
+          adminMatchesEl.appendChild(div);
+        }
+      }
+
+      function parseNullableInt(s) {
+        const t = (s || '').trim();
+        if (!t) return null;
+        const n = parseInt(t, 10);
+        if (Number.isNaN(n)) return null;
+        if (n < 0 || n > 99) return null;
+        return n;
+      }
+
+      function escapeHtml(s) {
+        return String(s ?? '')
+          .replaceAll('&','&amp;')
+          .replaceAll('<','&lt;')
+          .replaceAll('>','&gt;')
+          .replaceAll('"','&quot;')
+          .replaceAll("'",'&#39;');
+      }
+
+      async function reloadAll() {
+        await loadMatches();
+        await loadMyPredictions();
+        renderMatches();
+      }
+
+      async function copyGroupLink() {
+        if (!state.groupId) return;
+        const url = new URL(window.location.href);
+        url.searchParams.set('g', state.groupId);
+        await navigator.clipboard.writeText(url.toString());
+        hintGroup.innerHTML = `<span class="ok">Link copiado.</span> Compartilo para que se unan con el grupo precargado.`;
+      }
+
+      $('copyLink').addEventListener('click', copyGroupLink);
+
+      $('resetLocal').addEventListener('click', async () => {
+        await sdk.json.delete('prode_groupId');
+        state.groupId = null;
+        state.group = null;
+        pillGroup.textContent = '—';
+        hintGroup.innerHTML = '';
+        await reloadAll();
+      });
+
+      $('saveMe').addEventListener('click', async () => {
+        try {
+          await saveMe(meNameEl.value);
+          await ensureMember();
+          await reloadAll();
+        } catch (e) {
+          hintGroup.innerHTML = `<span class="err">${escapeHtml(e?.message || String(e))}</span>`;
+        }
+      });
+
+      $('joinGroup').addEventListener('click', async () => {
+        hintGroup.textContent = '';
+        try {
+          if (!state.me?.name) throw new Error('Primero guardá tu nombre.');
+          await joinGroup(groupCodeEl.value);
+          hintGroup.innerHTML = `<span class="ok">Te uniste al grupo.</span>`;
+        } catch (e) {
+          hintGroup.innerHTML = `<span class="err">${escapeHtml(e?.message || String(e))}</span>`;
+        }
+      });
+
+      $('createGroup').addEventListener('click', async () => {
+        hintGroup.textContent = '';
+        try {
+          if (!state.me?.name) throw new Error('Primero guardá tu nombre.');
+          await createGroup(groupNameEl.value);
+          groupNameEl.value = '';
+        } catch (e) {
+          hintGroup.innerHTML = `<span class="err">${escapeHtml(e?.message || String(e))}</span>`;
+        }
+      });
+
+      async function boot() {
+        try {
+          elStatus.textContent = 'Inicializando…';
+          await ensureSeedMatches();
+          await loadMe();
+          await loadGroup();
+
+          // Pre-fill group from URL (?g=...)
+          const url = new URL(window.location.href);
+          const g = url.searchParams.get('g');
+          if (g && !state.groupId) {
+            groupCodeEl.value = g;
+          }
+
+          if (state.groupId && state.me?.name) await ensureMember();
+
+          await reloadAll();
+          elStatus.textContent = 'Listo';
+
+          // Visual pills
+          pillGroup.textContent = state.group?.name ? state.group.name : (state.groupId ? state.groupId.slice(0,6) + '…' : '—');
+          pillMe.textContent = state.me?.name || '—';
+        } catch (e) {
+          elStatus.textContent = 'Error';
+          hintGroup.innerHTML = `<span class="err">${escapeHtml(e?.message || String(e))}</span>`;
+          console.error(e);
+        }
+      }
+
+      boot();
+    </script>
+  </body>
+</html>

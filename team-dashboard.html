@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Dashboard</title>
+    <!--
+        ShareOut Team Dashboard Example
+
+        Publishing with credentials:
+        POST /v1/publish
+        {
+            "name": "Team Dashboard",
+            "visibility": "private",
+            "credentials": [
+                { "user": "alice", "password": "team123" },
+                { "user": "bob", "password": "team456" }
+            ],
+            "files": [{ "path": "index.html", "content": "<base64-encoded-html>" }]
+        }
+
+        Each team member logs in with their individual credentials.
+        Data persists via ShareOut JSON store - all authenticated users share the same data.
+    -->
+    <script src="https://shareout.site/sdk/shareout.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-box h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 24px;
+        }
+
+        .login-box p {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e1e1;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error-msg {
+            background: #fee;
+            color: #c00;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .dashboard-container {
+            display: none;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard-header h1 {
+            color: #333;
+            font-size: 24px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .logout-btn {
+            padding: 8px 16px;
+            background: #f5f5f5;
+            border: none;
+            border-radius: 8px;
+            color: #666;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #e5e5e5;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .kpi-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .kpi-icon.revenue { background: #e8f5e9; }
+        .kpi-icon.users { background: #e3f2fd; }
+        .kpi-icon.orders { background: #fff3e0; }
+        .kpi-icon.conversion { background: #fce4ec; }
+
+        .kpi-trend {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .kpi-trend.up { background: #e8f5e9; color: #2e7d32; }
+        .kpi-trend.down { background: #ffebee; color: #c62828; }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 4px;
+            cursor: pointer;
+            padding: 4px 8px;
+            margin: -4px -8px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .kpi-value:hover {
+            background: #f5f5f5;
+        }
+
+        .kpi-value.editing {
+            background: #fff;
+            box-shadow: 0 0 0 2px #667eea;
+        }
+
+        .kpi-value input {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            border: none;
+            background: transparent;
+            width: 100%;
+            outline: none;
+        }
+
+        .kpi-label {
+            color: #888;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-sublabel {
+            color: #aaa;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .status-bar {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-text {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4caf50;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e1e1e1;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <div id="loading" class="loading-overlay hidden">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <div id="loginView" class="login-container">
+        <div class="login-box">
+            <h1>Team Dashboard</h1>
+            <p>Sign in with your team credentials</p>
+            <div id="errorMsg" class="error-msg"></div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="login-btn" id="loginBtn">Sign In</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="dashboardView" class="dashboard-container">
+        <header class="dashboard-header">
+            <h1>Team Dashboard</h1>
+            <div class="user-info">
+                <span class="user-badge" id="userBadge"></span>
+                <button class="logout-btn" id="logoutBtn">Sign Out</button>
+            </div>
+        </header>
+
+        <div class="kpi-grid">
+            <div class="kpi-card" data-metric="revenue">
+                <div class="kpi-header">
+                    <div class="kpi-icon revenue">💰</div>
+                    <span class="kpi-trend up">+12.5%</span>
+                </div>
+                <div class="kpi-value" data-key="revenue" data-format="currency">$0</div>
+                <div class="kpi-label">Revenue</div>
+                <div class="kpi-sublabel">Click to edit</div>
+            </div>
+
+            <div class="kpi-card" data-metric="users">
+                <div class="kpi-header">
+                    <div class="kpi-icon users">👥</div>
+                    <span class="kpi-trend up">+8.3%</span>
+                </div>
+                <div class="kpi-value" data-key="users" data-format="number">0</div>
+                <div class="kpi-label">Active Users</div>
+                <div class="kpi-sublabel">Click to edit</div>
+            </div>
+
+            <div class="kpi-card" data-metric="orders">
+                <div class="kpi-header">
+                    <div class="kpi-icon orders">📦</div>
+                    <span class="kpi-trend up">+15.2%</span>
+                </div>
+                <div class="kpi-value" data-key="orders" data-format="number">0</div>
+                <div class="kpi-label">Orders</div>
+                <div class="kpi-sublabel">Click to edit</div>
+            </div>
+
+            <div class="kpi-card" data-metric="conversion">
+                <div class="kpi-header">
+                    <div class="kpi-icon conversion">📈</div>
+                    <span class="kpi-trend down">-0.8%</span>
+                </div>
+                <div class="kpi-value" data-key="conversion" data-format="percent">0%</div>
+                <div class="kpi-label">Conversion Rate</div>
+                <div class="kpi-sublabel">Click to edit</div>
+            </div>
+        </div>
+
+        <div class="status-bar">
+            <span class="status-text" id="lastUpdated">Last updated: --</span>
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span class="status-text">Live sync enabled</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORE_KEY = 'dashboard-metrics';
+        const DEFAULT_METRICS = {
+            revenue: 125000,
+            users: 1523,
+            orders: 847,
+            conversion: 5.2
+        };
+
+        let shareout = null;
+        let currentUser = null;
+        let metrics = { ...DEFAULT_METRICS };
+
+        const $ = (sel) => document.querySelector(sel);
+        const $$ = (sel) => document.querySelectorAll(sel);
+
+        function showLoading() { $('#loading').classList.remove('hidden'); }
+        function hideLoading() { $('#loading').classList.add('hidden'); }
+
+        function formatValue(value, format) {
+            switch (format) {
+                case 'currency':
+                    return '$' + value.toLocaleString();
+                case 'percent':
+                    return value.toFixed(1) + '%';
+                case 'number':
+                default:
+                    return value.toLocaleString();
+            }
+        }
+
+        function parseValue(str, format) {
+            const cleaned = str.replace(/[$,%\s]/g, '');
+            const num = parseFloat(cleaned);
+            return isNaN(num) ? 0 : num;
+        }
+
+        function updateDisplay() {
+            $$('.kpi-value').forEach(el => {
+                const key = el.dataset.key;
+                const format = el.dataset.format;
+                if (metrics[key] !== undefined) {
+                    el.textContent = formatValue(metrics[key], format);
+                }
+            });
+            $('#lastUpdated').textContent = 'Last updated: ' + new Date().toLocaleTimeString();
+        }
+
+        async function loadMetrics() {
+            try {
+                const stored = await shareout.json.get(STORE_KEY);
+                if (stored) {
+                    metrics = { ...DEFAULT_METRICS, ...stored };
+                } else {
+                    await shareout.json.set(STORE_KEY, DEFAULT_METRICS);
+                    metrics = { ...DEFAULT_METRICS };
+                }
+                updateDisplay();
+            } catch (err) {
+                console.error('Failed to load metrics:', err);
+                metrics = { ...DEFAULT_METRICS };
+                updateDisplay();
+            }
+        }
+
+        async function saveMetric(key, value) {
+            try {
+                showLoading();
+                await shareout.json.update(STORE_KEY, (m) => ({
+                    ...m,
+                    [key]: value
+                }));
+                metrics[key] = value;
+                updateDisplay();
+            } catch (err) {
+                console.error('Failed to save metric:', err);
+                alert('Failed to save. Please try again.');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function setupEditableKPIs() {
+            $$('.kpi-value').forEach(el => {
+                el.addEventListener('click', function() {
+                    if (this.classList.contains('editing')) return;
+
+                    const key = this.dataset.key;
+                    const format = this.dataset.format;
+                    const currentValue = metrics[key];
+
+                    this.classList.add('editing');
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.value = currentValue;
+                    this.textContent = '';
+                    this.appendChild(input);
+                    input.focus();
+                    input.select();
+
+                    const finishEdit = async () => {
+                        const newValue = parseValue(input.value, format);
+                        this.classList.remove('editing');
+                        this.textContent = formatValue(newValue, format);
+                        if (newValue !== currentValue) {
+                            await saveMetric(key, newValue);
+                        }
+                    };
+
+                    input.addEventListener('blur', finishEdit);
+                    input.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            input.blur();
+                        }
+                        if (e.key === 'Escape') {
+                            this.classList.remove('editing');
+                            this.textContent = formatValue(currentValue, format);
+                        }
+                    });
+                });
+            });
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = $('#username').value.trim();
+            const password = $('#password').value;
+
+            if (!username || !password) {
+                showError('Please enter both username and password');
+                return;
+            }
+
+            $('#loginBtn').disabled = true;
+            $('#loginBtn').textContent = 'Signing in...';
+            hideError();
+
+            try {
+                shareout = new ShareOut();
+                await shareout.authenticate(username, password);
+                currentUser = username;
+                showDashboard();
+            } catch (err) {
+                console.error('Login failed:', err);
+                showError('Invalid credentials. Please try again.');
+                shareout = null;
+            } finally {
+                $('#loginBtn').disabled = false;
+                $('#loginBtn').textContent = 'Sign In';
+            }
+        }
+
+        function showError(msg) {
+            const el = $('#errorMsg');
+            el.textContent = msg;
+            el.style.display = 'block';
+        }
+
+        function hideError() {
+            $('#errorMsg').style.display = 'none';
+        }
+
+        async function showDashboard() {
+            $('#loginView').style.display = 'none';
+            $('#dashboardView').style.display = 'block';
+            $('#userBadge').textContent = currentUser;
+
+            showLoading();
+            await loadMetrics();
+            hideLoading();
+        }
+
+        function showLogin() {
+            $('#dashboardView').style.display = 'none';
+            $('#loginView').style.display = 'flex';
+            $('#username').value = '';
+            $('#password').value = '';
+            currentUser = null;
+            shareout = null;
+        }
+
+        function handleLogout() {
+            showLogin();
+        }
+
+        function init() {
+            $('#loginForm').addEventListener('submit', handleLogin);
+            $('#logoutBtn').addEventListener('click', handleLogout);
+            setupEditableKPIs();
+
+            if (typeof ShareOut === 'undefined') {
+                console.warn('ShareOut SDK not loaded. Using mock implementation for demo.');
+                window.ShareOut = class {
+                    constructor() {
+                        this.json = {
+                            _store: JSON.parse(localStorage.getItem('shareout_mock') || '{}'),
+                            async get(key) {
+                                return this._store[key] || null;
+                            },
+                            async set(key, value) {
+                                this._store[key] = value;
+                                localStorage.setItem('shareout_mock', JSON.stringify(this._store));
+                            },
+                            async update(key, fn) {
+                                const current = this._store[key] || {};
+                                this._store[key] = fn(current);
+                                localStorage.setItem('shareout_mock', JSON.stringify(this._store));
+                            }
+                        };
+                    }
+                    async authenticate(user, pass) {
+                        const validUsers = { alice: 'team123', bob: 'team456' };
+                        if (validUsers[user] !== pass) {
+                            throw new Error('Invalid credentials');
+                        }
+                    }
+                };
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

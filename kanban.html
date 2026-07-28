@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShareOut Kanban Board</title>
+  <script src="https://shareout.site/sdk/shareout.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: linear-gradient(135deg, #0079bf 0%, #5067c5 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding: 0 10px;
+    }
+
+    .header h1 {
+      color: white;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .sync-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: white;
+      font-size: 14px;
+    }
+
+    .sync-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #44b700;
+      animation: pulse 2s infinite;
+    }
+
+    .sync-dot.disconnected {
+      background: #ff4444;
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .board {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      padding-bottom: 20px;
+    }
+
+    .column {
+      background: #ebecf0;
+      border-radius: 12px;
+      min-width: 300px;
+      max-width: 300px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 140px);
+    }
+
+    .column-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 4px;
+      margin-bottom: 8px;
+    }
+
+    .column-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #172b4d;
+    }
+
+    .task-count {
+      background: #dfe1e6;
+      color: #5e6c84;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .tasks-container {
+      flex: 1;
+      overflow-y: auto;
+      min-height: 100px;
+      padding: 4px;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+
+    .tasks-container.drag-over {
+      background: rgba(0, 121, 191, 0.1);
+    }
+
+    .task-card {
+      background: white;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+      cursor: grab;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .task-card:hover {
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .task-card:active {
+      cursor: grabbing;
+    }
+
+    .task-card.dragging {
+      opacity: 0.5;
+      transform: rotate(3deg);
+    }
+
+    .task-title {
+      font-size: 14px;
+      color: #172b4d;
+      margin-bottom: 8px;
+      word-wrap: break-word;
+    }
+
+    .task-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .task-date {
+      font-size: 11px;
+      color: #5e6c84;
+    }
+
+    .comment-badge {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: #5e6c84;
+    }
+
+    .add-task-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      color: #5e6c84;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .add-task-btn:hover {
+      background: #dfe1e6;
+      color: #172b4d;
+    }
+
+    .add-task-form {
+      background: white;
+      border-radius: 8px;
+      padding: 8px;
+      margin-top: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .add-task-form.hidden {
+      display: none;
+    }
+
+    .add-task-input {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      resize: none;
+      font-family: inherit;
+    }
+
+    .add-task-input:focus {
+      outline: none;
+    }
+
+    .add-task-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary {
+      background: #0079bf;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #026aa7;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: #5e6c84;
+    }
+
+    .btn-secondary:hover {
+      background: #dfe1e6;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 50px 20px;
+      z-index: 1000;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.hidden {
+      display: none;
+    }
+
+    .modal {
+      background: #f4f5f7;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 600px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-header {
+      padding: 20px 20px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #172b4d;
+      flex: 1;
+      margin-right: 16px;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: #5e6c84;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .modal-close:hover {
+      background: #dfe1e6;
+    }
+
+    .modal-status {
+      padding: 0 20px 16px;
+    }
+
+    .status-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #5e6c84;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .status-todo { background: #dfe1e6; color: #5e6c84; }
+    .status-in_progress { background: #ffeab6; color: #7a5c00; }
+    .status-done { background: #c3e6cb; color: #155724; }
+
+    .modal-section {
+      padding: 16px 20px;
+      background: white;
+      margin: 0 12px 12px;
+      border-radius: 8px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #172b4d;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .comments-list {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .comment {
+      padding: 12px;
+      background: #f4f5f7;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+
+    .comment-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .comment-author {
+      font-size: 13px;
+      font-weight: 600;
+      color: #172b4d;
+    }
+
+    .comment-time {
+      font-size: 11px;
+      color: #5e6c84;
+    }
+
+    .comment-content {
+      font-size: 14px;
+      color: #172b4d;
+      line-height: 1.4;
+    }
+
+    .no-comments {
+      text-align: center;
+      padding: 20px;
+      color: #5e6c84;
+      font-size: 14px;
+    }
+
+    .comment-form {
+      margin-top: 12px;
+    }
+
+    .comment-input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #dfe1e6;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: none;
+      transition: border-color 0.2s;
+    }
+
+    .comment-input:focus {
+      outline: none;
+      border-color: #0079bf;
+    }
+
+    .comment-submit {
+      margin-top: 8px;
+    }
+
+    .modal-actions {
+      padding: 12px 20px 20px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-danger {
+      background: #eb5a46;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #cf513d;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: white;
+      font-size: 18px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #c4c9cc;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #a5acaf;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>ShareOut Kanban</h1>
+    <div class="sync-status">
+      <div class="sync-dot" id="syncDot"></div>
+      <span id="syncText">Connecting...</span>
+    </div>
+  </div>
+
+  <div class="board" id="board">
+    <div class="column" data-status="todo">
+      <div class="column-header">
+        <span class="column-title">To Do</span>
+        <span class="task-count" id="count-todo">0</span>
+      </div>
+      <div class="tasks-container" id="tasks-todo" data-status="todo"></div>
+      <button class="add-task-btn" onclick="showAddForm('todo')">
+        <span>+</span> Add a task
+      </button>
+      <div class="add-task-form hidden" id="form-todo">
+        <textarea class="add-task-input" id="input-todo" placeholder="Enter task title..." rows="2"></textarea>
+        <div class="add-task-actions">
+          <button class="btn btn-primary" onclick="addTask('todo')">Add Task</button>
+          <button class="btn btn-secondary" onclick="hideAddForm('todo')">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="column" data-status="in_progress">
+      <div class="column-header">
+        <span class="column-title">In Progress</span>
+        <span class="task-count" id="count-in_progress">0</span>
+      </div>
+      <div class="tasks-container" id="tasks-in_progress" data-status="in_progress"></div>
+      <button class="add-task-btn" onclick="showAddForm('in_progress')">
+        <span>+</span> Add a task
+      </button>
+      <div class="add-task-form hidden" id="form-in_progress">
+        <textarea class="add-task-input" id="input-in_progress" placeholder="Enter task title..." rows="2"></textarea>
+        <div class="add-task-actions">
+          <button class="btn btn-primary" onclick="addTask('in_progress')">Add Task</button>
+          <button class="btn btn-secondary" onclick="hideAddForm('in_progress')">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="column" data-status="done">
+      <div class="column-header">
+        <span class="column-title">Done</span>
+        <span class="task-count" id="count-done">0</span>
+      </div>
+      <div class="tasks-container" id="tasks-done" data-status="done"></div>
+      <button class="add-task-btn" onclick="showAddForm('done')">
+        <span>+</span> Add a task
+      </button>
+      <div class="add-task-form hidden" id="form-done">
+        <textarea class="add-task-input" id="input-done" placeholder="Enter task title..." rows="2"></textarea>
+        <div class="add-task-actions">
+          <button class="btn btn-primary" onclick="addTask('done')">Add Task</button>
+          <button class="btn btn-secondary" onclick="hideAddForm('done')">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay hidden" id="modalOverlay" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Task Title</h2>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-status">
+        <div class="status-label">Status</div>
+        <span class="status-badge" id="modalStatus">Todo</span>
+      </div>
+      <div class="modal-section">
+        <div class="section-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          Comments
+        </div>
+        <div class="comments-list" id="commentsList">
+          <div class="no-comments">No comments yet</div>
+        </div>
+        <div class="comment-form">
+          <textarea class="comment-input" id="commentInput" placeholder="Write a comment..." rows="3"></textarea>
+          <button class="btn btn-primary comment-submit" onclick="addComment()">Add Comment</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-danger" onclick="deleteTask()">Delete Task</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let shareout;
+    let tasks;
+    let realtimeDoc;
+    let boardState;
+    let currentTaskId = null;
+    let allTasks = [];
+    let taskComments = {};
+
+    const statusLabels = {
+      todo: 'To Do',
+      in_progress: 'In Progress',
+      done: 'Done'
+    };
+
+    async function init() {
+      try {
+        shareout = new ShareOut();
+        tasks = shareout.table('tasks');
+
+        realtimeDoc = shareout.realtime('kanban-sync');
+        await realtimeDoc.connect();
+
+        boardState = realtimeDoc.map('board');
+        boardState.observe(() => {
+          loadTasks();
+        });
+
+        updateSyncStatus(true);
+        await loadTasks();
+        setupDragAndDrop();
+
+      } catch (error) {
+        console.error('Init error:', error);
+        updateSyncStatus(false);
+        initMockMode();
+      }
+    }
+
+    function initMockMode() {
+      console.log('Running in demo mode (no ShareOut connection)');
+      allTasks = [
+        { id: '1', title: 'Design homepage mockups', status: 'todo', createdAt: Date.now() - 86400000 },
+        { id: '2', title: 'Setup project structure', status: 'in_progress', createdAt: Date.now() - 43200000 },
+        { id: '3', title: 'Write documentation', status: 'done', createdAt: Date.now() - 21600000 }
+      ];
+      taskComments = {
+        '1': [
+          { id: 'c1', content: 'Use the new brand colors', author: 'Alice', createdAt: Date.now() - 3600000 }
+        ]
+      };
+      renderTasks();
+      setupDragAndDrop();
+      updateSyncStatus(true);
+      document.getElementById('syncText').textContent = 'Demo Mode';
+    }
+
+    function updateSyncStatus(connected) {
+      const dot = document.getElementById('syncDot');
+      const text = document.getElementById('syncText');
+      if (connected) {
+        dot.classList.remove('disconnected');
+        text.textContent = 'Synced';
+      } else {
+        dot.classList.add('disconnected');
+        text.textContent = 'Disconnected';
+      }
+    }
+
+    async function loadTasks() {
+      try {
+        const todoTasks = await tasks.find({ status: 'todo' }).exec();
+        const inProgressTasks = await tasks.find({ status: 'in_progress' }).exec();
+        const doneTasks = await tasks.find({ status: 'done' }).exec();
+        allTasks = [...todoTasks, ...inProgressTasks, ...doneTasks];
+        renderTasks();
+      } catch (error) {
+        console.error('Load tasks error:', error);
+        renderTasks();
+      }
+    }
+
+    function renderTasks() {
+      ['todo', 'in_progress', 'done'].forEach(status => {
+        const container = document.getElementById(`tasks-${status}`);
+        const statusTasks = allTasks.filter(t => t.status === status);
+
+        document.getElementById(`count-${status}`).textContent = statusTasks.length;
+
+        container.innerHTML = statusTasks.map(task => `
+          <div class="task-card" draggable="true" data-id="${task.id}" onclick="openTaskModal('${task.id}')">
+            <div class="task-title">${escapeHtml(task.title)}</div>
+            <div class="task-meta">
+              <span class="task-date">${formatDate(task.createdAt)}</span>
+              ${getCommentBadge(task.id)}
+            </div>
+          </div>
+        `).join('');
+      });
+
+      setupDragAndDrop();
+    }
+
+    function getCommentBadge(taskId) {
+      const comments = taskComments[taskId] || [];
+      if (comments.length === 0) return '';
+      return `
+        <span class="comment-badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          ${comments.length}
+        </span>
+      `;
+    }
+
+    function setupDragAndDrop() {
+      const cards = document.querySelectorAll('.task-card');
+      const containers = document.querySelectorAll('.tasks-container');
+
+      cards.forEach(card => {
+        card.addEventListener('dragstart', handleDragStart);
+        card.addEventListener('dragend', handleDragEnd);
+      });
+
+      containers.forEach(container => {
+        container.addEventListener('dragover', handleDragOver);
+        container.addEventListener('dragenter', handleDragEnter);
+        container.addEventListener('dragleave', handleDragLeave);
+        container.addEventListener('drop', handleDrop);
+      });
+    }
+
+    let draggedCard = null;
+
+    function handleDragStart(e) {
+      draggedCard = e.target;
+      e.target.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', e.target.dataset.id);
+    }
+
+    function handleDragEnd(e) {
+      e.target.classList.remove('dragging');
+      document.querySelectorAll('.tasks-container').forEach(c => c.classList.remove('drag-over'));
+      draggedCard = null;
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+    }
+
+    function handleDragEnter(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add('drag-over');
+    }
+
+    function handleDragLeave(e) {
+      if (!e.currentTarget.contains(e.relatedTarget)) {
+        e.currentTarget.classList.remove('drag-over');
+      }
+    }
+
+    async function handleDrop(e) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+
+      const taskId = e.dataTransfer.getData('text/plain');
+      const newStatus = e.currentTarget.dataset.status;
+
+      const task = allTasks.find(t => t.id === taskId);
+      if (task && task.status !== newStatus) {
+        task.status = newStatus;
+
+        try {
+          await tasks.updateById(taskId, { status: newStatus });
+          if (boardState) {
+            boardState.set('lastUpdate', { taskId, status: newStatus, timestamp: Date.now() });
+          }
+        } catch (error) {
+          console.error('Update error:', error);
+        }
+
+        renderTasks();
+      }
+    }
+
+    function showAddForm(status) {
+      document.getElementById(`form-${status}`).classList.remove('hidden');
+      document.getElementById(`input-${status}`).focus();
+    }
+
+    function hideAddForm(status) {
+      document.getElementById(`form-${status}`).classList.add('hidden');
+      document.getElementById(`input-${status}`).value = '';
+    }
+
+    async function addTask(status) {
+      const input = document.getElementById(`input-${status}`);
+      const title = input.value.trim();
+
+      if (!title) return;
+
+      const newTask = {
+        id: generateId(),
+        title,
+        status,
+        createdAt: Date.now()
+      };
+
+      try {
+        await tasks.insert(newTask);
+        if (boardState) {
+          boardState.set('lastUpdate', { taskId: newTask.id, action: 'created', timestamp: Date.now() });
+        }
+      } catch (error) {
+        console.error('Insert error:', error);
+      }
+
+      allTasks.push(newTask);
+      renderTasks();
+      hideAddForm(status);
+    }
+
+    function openTaskModal(taskId) {
+      currentTaskId = taskId;
+      const task = allTasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      document.getElementById('modalTitle').textContent = task.title;
+      const statusBadge = document.getElementById('modalStatus');
+      statusBadge.textContent = statusLabels[task.status];
+      statusBadge.className = `status-badge status-${task.status}`;
+
+      loadComments(taskId);
+      document.getElementById('modalOverlay').classList.remove('hidden');
+    }
+
+    function closeModal(e) {
+      if (!e || e.target === e.currentTarget) {
+        document.getElementById('modalOverlay').classList.add('hidden');
+        currentTaskId = null;
+      }
+    }
+
+    async function loadComments(taskId) {
+      const list = document.getElementById('commentsList');
+
+      try {
+        const comments = await shareout.comments.list({ contextId: `task-${taskId}` });
+        taskComments[taskId] = comments;
+      } catch (error) {
+        console.log('Using local comments');
+      }
+
+      const comments = taskComments[taskId] || [];
+
+      if (comments.length === 0) {
+        list.innerHTML = '<div class="no-comments">No comments yet</div>';
+      } else {
+        list.innerHTML = comments.map(c => `
+          <div class="comment">
+            <div class="comment-header">
+              <span class="comment-author">${escapeHtml(c.author || 'Anonymous')}</span>
+              <span class="comment-time">${formatDate(c.createdAt)}</span>
+            </div>
+            <div class="comment-content">${escapeHtml(c.content)}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    async function addComment() {
+      const input = document.getElementById('commentInput');
+      const content = input.value.trim();
+
+      if (!content || !currentTaskId) return;
+
+      const comment = {
+        id: generateId(),
+        content,
+        author: 'You',
+        createdAt: Date.now()
+      };
+
+      try {
+        await shareout.comments.add({
+          content,
+          contextId: `task-${currentTaskId}`
+        });
+      } catch (error) {
+        console.log('Storing comment locally');
+      }
+
+      if (!taskComments[currentTaskId]) {
+        taskComments[currentTaskId] = [];
+      }
+      taskComments[currentTaskId].push(comment);
+
+      loadComments(currentTaskId);
+      renderTasks();
+      input.value = '';
+    }
+
+    async function deleteTask() {
+      if (!currentTaskId) return;
+
+      if (!confirm('Delete this task?')) return;
+
+      try {
+        await tasks.deleteById(currentTaskId);
+        if (boardState) {
+          boardState.set('lastUpdate', { taskId: currentTaskId, action: 'deleted', timestamp: Date.now() });
+        }
+      } catch (error) {
+        console.error('Delete error:', error);
+      }
+
+      allTasks = allTasks.filter(t => t.id !== currentTaskId);
+      delete taskComments[currentTaskId];
+
+      closeModal();
+      renderTasks();
+    }
+
+    function generateId() {
+      return Math.random().toString(36).substr(2, 9);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function formatDate(timestamp) {
+      const date = new Date(timestamp);
+      const now = new Date();
+      const diff = now - date;
+
+      if (diff < 60000) return 'Just now';
+      if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+      if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
+      if (diff < 604800000) return `${Math.floor(diff / 86400000)}d ago`;
+
+      return date.toLocaleDateString();
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    ['todo', 'in_progress', 'done'].forEach(status => {
+      document.getElementById(`input-${status}`).addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          addTask(status);
+        }
+        if (e.key === 'Escape') {
+          hideAddForm(status);
+        }
+      });
+    });
+
+    document.getElementById('commentInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        addComment();
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>

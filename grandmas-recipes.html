@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grandma's Recipe Book - Johnson Family</title>
+<meta name="description" content="A collection of beloved family recipes passed down through generations">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#fafafa;
+  --card-bg:#ffffff;
+  --text:#1a1a2e;
+  --text-dim:#64648c;
+  --text-muted:#9898b0;
+  --accent:#7c3aed;
+  --accent-light:#a78bfa;
+  --accent-bg:rgba(124,58,237,0.08);
+  --border:rgba(0,0,0,0.08);
+  --shadow:0 4px 20px rgba(0,0,0,0.08);
+  --shadow-lg:0 20px 50px rgba(0,0,0,0.12);
+}
+
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+  line-height:1.5;
+}
+
+.header{
+  background:var(--card-bg);
+  border-bottom:1px solid var(--border);
+  padding:1.25rem 1.5rem;
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+
+.header-inner{
+  max-width:1200px;
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem;
+}
+
+.header-left{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+}
+
+.header-emoji{
+  font-size:2.5rem;
+  animation:wave 2s ease-in-out infinite;
+}
+
+@keyframes wave{
+  0%,100%{transform:rotate(0deg)}
+  25%{transform:rotate(-10deg)}
+  75%{transform:rotate(10deg)}
+}
+
+.header-title{
+  font-size:1.75rem;
+  font-weight:800;
+  background:linear-gradient(135deg,var(--accent) 0%,#6366f1 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+.header-subtitle{
+  font-size:0.875rem;
+  color:var(--text-dim);
+  margin-top:0.125rem;
+}
+
+.family-avatars{
+  display:flex;
+  align-items:center;
+  gap:-0.5rem;
+}
+
+.family-avatar{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  background:var(--accent-bg);
+  border:2px solid var(--card-bg);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.25rem;
+  margin-left:-8px;
+  transition:transform 0.2s ease;
+  cursor:default;
+}
+
+.family-avatar:first-child{margin-left:0}
+.family-avatar:hover{transform:scale(1.15);z-index:10}
+
+.online-indicator{
+  display:flex;
+  align-items:center;
+  gap:0.5rem;
+  padding:0.5rem 1rem;
+  background:rgba(34,197,94,0.1);
+  border:1px solid rgba(34,197,94,0.2);
+  border-radius:100px;
+  font-size:0.75rem;
+  color:#16a34a;
+  font-weight:500;
+}
+
+.online-dot{
+  width:8px;
+  height:8px;
+  background:#22c55e;
+  border-radius:50%;
+  animation:pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:0.5;transform:scale(0.9)}
+}
+
+.main{
+  max-width:1200px;
+  margin:0 auto;
+  padding:2rem 1.5rem 6rem;
+}
+
+.section-title{
+  font-size:1.25rem;
+  font-weight:700;
+  color:var(--text);
+  margin-bottom:1.5rem;
+  display:flex;
+  align-items:center;
+  gap:0.5rem;
+}
+
+.recipe-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:1.25rem;
+}
+
+.recipe-card{
+  background:var(--card-bg);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:1.5rem;
+  cursor:pointer;
+  transition:all 0.3s cubic-bezier(0.16,1,0.3,1);
+  position:relative;
+  overflow:hidden;
+}
+
+.recipe-card::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:4px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-light));
+  opacity:0;
+  transition:opacity 0.3s ease;
+}
+
+.recipe-card:hover{
+  transform:translateY(-4px);
+  box-shadow:var(--shadow-lg);
+  border-color:var(--accent);
+}
+
+.recipe-card:hover::before{opacity:1}
+
+.recipe-emoji{
+  font-size:3rem;
+  margin-bottom:1rem;
+  display:block;
+}
+
+.recipe-name{
+  font-size:1.125rem;
+  font-weight:700;
+  color:var(--text);
+  margin-bottom:0.5rem;
+}
+
+.recipe-meta{
+  font-size:0.8rem;
+  color:var(--text-muted);
+  margin-bottom:1rem;
+}
+
+.recipe-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:0.5rem;
+  padding:0.625rem 1.25rem;
+  background:var(--accent-bg);
+  color:var(--accent);
+  border:none;
+  border-radius:100px;
+  font-size:0.875rem;
+  font-weight:600;
+  cursor:pointer;
+  transition:all 0.2s ease;
+}
+
+.recipe-btn:hover{
+  background:var(--accent);
+  color:#fff;
+}
+
+.modal-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.5);
+  backdrop-filter:blur(4px);
+  z-index:1000;
+  opacity:0;
+  visibility:hidden;
+  transition:all 0.3s ease;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:1rem;
+}
+
+.modal-overlay.active{
+  opacity:1;
+  visibility:visible;
+}
+
+.modal{
+  background:var(--card-bg);
+  border-radius:20px;
+  width:100%;
+  max-width:600px;
+  max-height:90vh;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  transform:scale(0.9) translateY(20px);
+  transition:transform 0.3s cubic-bezier(0.16,1,0.3,1);
+}
+
+.modal-overlay.active .modal{
+  transform:scale(1) translateY(0);
+}
+
+.modal-header{
+  padding:1.5rem;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:linear-gradient(135deg,rgba(124,58,237,0.05) 0%,rgba(99,102,241,0.05) 100%);
+}
+
+.modal-title{
+  display:flex;
+  align-items:center;
+  gap:0.75rem;
+}
+
+.modal-emoji{font-size:2rem}
+
+.modal-name{
+  font-size:1.5rem;
+  font-weight:800;
+  color:var(--text);
+}
+
+.modal-close{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  background:var(--bg);
+  border:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  transition:all 0.2s ease;
+  font-size:1.25rem;
+  color:var(--text-dim);
+}
+
+.modal-close:hover{
+  background:var(--text);
+  color:var(--card-bg);
+}
+
+.modal-body{
+  flex:1;
+  overflow-y:auto;
+  padding:1.5rem;
+}
+
+.modal-section{margin-bottom:1.5rem}
+.modal-section:last-child{margin-bottom:0}
+
+.modal-section-title{
+  font-size:0.75rem;
+  font-weight:600;
+  color:var(--text-muted);
+  text-transform:uppercase;
+  letter-spacing:0.05em;
+  margin-bottom:0.75rem;
+  display:flex;
+  align-items:center;
+  gap:0.5rem;
+}
+
+.ingredients-list{
+  list-style:none;
+  display:grid;
+  gap:0.5rem;
+}
+
+.ingredients-list li{
+  padding:0.625rem 0.875rem;
+  background:var(--bg);
+  border-radius:8px;
+  font-size:0.9rem;
+  color:var(--text);
+  display:flex;
+  align-items:center;
+  gap:0.5rem;
+}
+
+.ingredients-list li::before{
+  content:'';
+  width:6px;
+  height:6px;
+  background:var(--accent);
+  border-radius:50%;
+}
+
+.instructions-list{
+  list-style:none;
+  counter-reset:step;
+  display:grid;
+  gap:0.75rem;
+}
+
+.instructions-list li{
+  counter-increment:step;
+  display:flex;
+  gap:0.875rem;
+  align-items:flex-start;
+}
+
+.instructions-list li::before{
+  content:counter(step);
+  min-width:28px;
+  height:28px;
+  background:var(--accent);
+  color:#fff;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:0.8rem;
+  font-weight:600;
+}
+
+.instructions-list li span{
+  padding-top:0.25rem;
+  font-size:0.9rem;
+  line-height:1.6;
+  color:var(--text);
+}
+
+.comments-container{
+  background:var(--bg);
+  border-radius:12px;
+  padding:1rem;
+}
+
+.comment{
+  display:flex;
+  gap:0.75rem;
+  padding:0.875rem 0;
+  border-bottom:1px solid var(--border);
+}
+
+.comment:last-child{border-bottom:none}
+
+.comment-avatar{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  background:var(--accent-bg);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.125rem;
+  flex-shrink:0;
+}
+
+.comment-content{flex:1}
+
+.comment-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:0.25rem;
+}
+
+.comment-author{
+  font-size:0.875rem;
+  font-weight:600;
+  color:var(--text);
+}
+
+.comment-time{
+  font-size:0.75rem;
+  color:var(--text-muted);
+}
+
+.comment-text{
+  font-size:0.875rem;
+  color:var(--text-dim);
+  line-height:1.5;
+}
+
+.comment-actions{
+  display:flex;
+  gap:1rem;
+  margin-top:0.5rem;
+}
+
+.comment-action{
+  display:flex;
+  align-items:center;
+  gap:0.375rem;
+  background:none;
+  border:none;
+  cursor:pointer;
+  font-size:0.75rem;
+  color:var(--text-muted);
+  transition:color 0.2s ease;
+}
+
+.comment-action:hover{color:var(--accent)}
+.comment-action.liked{color:#ef4444}
+.comment-action.liked .heart{fill:#ef4444}
+
+.add-comment{
+  display:flex;
+  gap:0.75rem;
+  margin-top:1rem;
+  padding-top:1rem;
+  border-top:1px solid var(--border);
+}
+
+.add-comment-input{
+  flex:1;
+  padding:0.75rem 1rem;
+  border:1px solid var(--border);
+  border-radius:100px;
+  font-size:0.875rem;
+  background:var(--card-bg);
+  color:var(--text);
+  outline:none;
+  transition:border-color 0.2s ease;
+}
+
+.add-comment-input:focus{border-color:var(--accent)}
+
+.add-comment-btn{
+  padding:0.75rem 1.25rem;
+  background:var(--accent);
+  color:#fff;
+  border:none;
+  border-radius:100px;
+  font-size:0.875rem;
+  font-weight:600;
+  cursor:pointer;
+  transition:all 0.2s ease;
+}
+
+.add-comment-btn:hover{
+  background:#6d28d9;
+  transform:scale(1.02);
+}
+
+.add-recipe-btn{
+  position:fixed;
+  bottom:2rem;
+  right:2rem;
+  width:60px;
+  height:60px;
+  background:linear-gradient(135deg,var(--accent) 0%,#6366f1 100%);
+  color:#fff;
+  border:none;
+  border-radius:50%;
+  font-size:2rem;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  box-shadow:0 8px 30px rgba(124,58,237,0.4);
+  transition:all 0.3s cubic-bezier(0.16,1,0.3,1);
+  z-index:50;
+}
+
+.add-recipe-btn:hover{
+  transform:scale(1.1) rotate(90deg);
+  box-shadow:0 12px 40px rgba(124,58,237,0.5);
+}
+
+.footer{
+  text-align:center;
+  padding:2rem 1rem;
+  color:var(--text-muted);
+  font-size:0.875rem;
+  border-top:1px solid var(--border);
+  background:var(--card-bg);
+}
+
+.footer-heart{color:#ef4444}
+
+@media(max-width:640px){
+  .header-inner{flex-direction:column;text-align:center}
+  .header-left{flex-direction:column}
+  .header-title{font-size:1.5rem}
+  .family-avatars{justify-content:center}
+  .modal{max-height:95vh;border-radius:16px 16px 0 0;margin-top:auto}
+  .add-recipe-btn{bottom:1.5rem;right:1.5rem;width:52px;height:52px;font-size:1.5rem}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="header-left">
+      <span class="header-emoji">👵</span>
+      <div>
+        <h1 class="header-title">Grandma's Kitchen</h1>
+        <p class="header-subtitle">Recipes from the heart, shared with love</p>
+      </div>
+    </div>
+    <div class="family-avatars">
+      <div class="family-avatar" title="Grandma Rose">👵</div>
+      <div class="family-avatar" title="Mom (Linda)">👩</div>
+      <div class="family-avatar" title="Emily">👧</div>
+      <div class="family-avatar" title="Jake">👦</div>
+    </div>
+    <div class="online-indicator">
+      <span class="online-dot"></span>
+      <span id="onlineCount">3 family members online</span>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <h2 class="section-title">
+    <span>📖</span>
+    Family Recipes
+  </h2>
+
+  <div class="recipe-grid" id="recipeGrid"></div>
+</main>
+
+<button class="add-recipe-btn" onclick="showAddRecipe()" title="Add New Recipe">+</button>
+
+<footer class="footer">
+  Shared with <span class="footer-heart">❤️</span> the Johnson family
+</footer>
+
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">
+        <span class="modal-emoji" id="modalEmoji"></span>
+        <span class="modal-name" id="modalName"></span>
+      </div>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const recipes = [
+  {
+    id: 1,
+    name: "Apple Pie",
+    emoji: "🥧",
+    meta: "Dessert - 2 hours",
+    ingredients: [
+      "6 cups sliced apples",
+      "3/4 cup sugar",
+      "2 tbsp flour",
+      "1 tsp cinnamon",
+      "1/4 tsp nutmeg",
+      "2 pie crusts",
+      "2 tbsp butter"
+    ],
+    instructions: [
+      "Preheat oven to 425°F. Place one pie crust in a 9-inch pie plate.",
+      "Mix sugar, flour, cinnamon, and nutmeg in a large bowl.",
+      "Add sliced apples and toss until well coated.",
+      "Pour apple mixture into the crust-lined pie plate.",
+      "Dot with butter and cover with second crust. Seal and crimp edges.",
+      "Cut slits in top crust for steam to escape.",
+      "Bake 40-45 minutes until golden brown. Cool before serving."
+    ],
+    comments: [
+      { author: "Mom", avatar: "👩", text: "Made this for Thanksgiving - everyone asked for seconds!", time: "2 days ago", likes: 5, liked: false },
+      { author: "Emily", avatar: "👧", text: "Grandma's secret is the extra cinnamon! 🍎", time: "1 day ago", likes: 3, liked: false },
+      { author: "Jake", avatar: "👦", text: "Best pie ever! Can we make it again this weekend?", time: "5 hours ago", likes: 2, liked: false }
+    ]
+  },
+  {
+    id: 2,
+    name: "Sunday Pasta",
+    emoji: "🍝",
+    meta: "Main Course - 1.5 hours",
+    ingredients: [
+      "1 lb spaghetti",
+      "2 cans crushed tomatoes",
+      "4 cloves garlic, minced",
+      "1/2 cup olive oil",
+      "Fresh basil leaves",
+      "Salt and pepper to taste",
+      "Parmesan cheese"
+    ],
+    instructions: [
+      "Heat olive oil in a large pan over medium heat.",
+      "Add minced garlic and saute until fragrant, about 1 minute.",
+      "Pour in crushed tomatoes and season with salt and pepper.",
+      "Simmer sauce on low for 45 minutes, stirring occasionally.",
+      "Cook spaghetti according to package directions until al dente.",
+      "Toss pasta with sauce and fresh basil.",
+      "Serve hot with freshly grated Parmesan cheese."
+    ],
+    comments: [
+      { author: "Grandma Rose", avatar: "👵", text: "This was your grandfather's favorite! He'd always sneak a taste.", time: "3 days ago", likes: 8, liked: false },
+      { author: "Mom", avatar: "👩", text: "I've been making this every Sunday just like you taught me ❤️", time: "1 day ago", likes: 4, liked: false }
+    ]
+  },
+  {
+    id: 3,
+    name: "Chicken Soup",
+    emoji: "🍲",
+    meta: "Comfort Food - 2 hours",
+    ingredients: [
+      "1 whole chicken",
+      "4 carrots, chopped",
+      "4 celery stalks, chopped",
+      "1 onion, quartered",
+      "Fresh dill",
+      "8 cups water",
+      "Salt and pepper",
+      "Egg noodles"
+    ],
+    instructions: [
+      "Place chicken in a large pot and cover with water.",
+      "Add onion, bring to boil, then reduce to simmer.",
+      "Cook for 1 hour until chicken is fully cooked.",
+      "Remove chicken and shred the meat, discarding bones.",
+      "Add carrots and celery to broth and cook 20 minutes.",
+      "Return shredded chicken to pot with fresh dill.",
+      "Cook egg noodles separately and add to bowls when serving."
+    ],
+    comments: [
+      { author: "Emily", avatar: "👧", text: "This cured my cold last winter! Grandma's magic soup 🌟", time: "1 week ago", likes: 6, liked: false },
+      { author: "Jake", avatar: "👦", text: "Better than any restaurant!", time: "3 days ago", likes: 2, liked: false },
+      { author: "Grandma Rose", avatar: "👵", text: "The secret is love, my darlings!", time: "2 days ago", likes: 12, liked: false }
+    ]
+  },
+  {
+    id: 4,
+    name: "Chocolate Cake",
+    emoji: "🎂",
+    meta: "Dessert - 1.5 hours",
+    ingredients: [
+      "2 cups flour",
+      "2 cups sugar",
+      "3/4 cup cocoa powder",
+      "2 eggs",
+      "1 cup buttermilk",
+      "1 cup hot coffee",
+      "1/2 cup vegetable oil",
+      "2 tsp vanilla"
+    ],
+    instructions: [
+      "Preheat oven to 350°F. Grease two 9-inch round pans.",
+      "Mix flour, sugar, cocoa, baking soda, and salt.",
+      "Add eggs, buttermilk, oil, and vanilla. Beat until combined.",
+      "Stir in hot coffee (batter will be thin).",
+      "Pour into prepared pans and bake 30-35 minutes.",
+      "Cool completely before frosting.",
+      "Frost with your favorite chocolate frosting."
+    ],
+    comments: [
+      { author: "Mom", avatar: "👩", text: "Made this for Emily's birthday - it was a hit!", time: "2 weeks ago", likes: 7, liked: false },
+      { author: "Emily", avatar: "👧", text: "Best birthday cake I've ever had! 🎉", time: "2 weeks ago", likes: 4, liked: false }
+    ]
+  },
+  {
+    id: 5,
+    name: "Banana Bread",
+    emoji: "🍌",
+    meta: "Baked Good - 1 hour",
+    ingredients: [
+      "3 ripe bananas",
+      "1/3 cup melted butter",
+      "3/4 cup sugar",
+      "1 egg, beaten",
+      "1 tsp vanilla",
+      "1 tsp baking soda",
+      "1.5 cups flour",
+      "Pinch of salt"
+    ],
+    instructions: [
+      "Preheat oven to 350°F. Grease a 9x5 inch loaf pan.",
+      "Mash the ripe bananas with a fork until smooth.",
+      "Mix in melted butter, sugar, egg, and vanilla.",
+      "Add baking soda and salt, then fold in flour.",
+      "Pour batter into prepared pan.",
+      "Bake for 55-60 minutes until a toothpick comes out clean.",
+      "Cool in pan for 10 minutes, then turn out onto a rack."
+    ],
+    comments: [
+      { author: "Jake", avatar: "👦", text: "I ate half the loaf before dinner 😅", time: "4 days ago", likes: 5, liked: false },
+      { author: "Grandma Rose", avatar: "👵", text: "The riper the bananas, the sweeter the bread!", time: "3 days ago", likes: 9, liked: false }
+    ]
+  },
+  {
+    id: 6,
+    name: "Italian Meatballs",
+    emoji: "🧆",
+    meta: "Main Course - 45 mins",
+    ingredients: [
+      "1 lb ground beef",
+      "1/2 lb ground pork",
+      "1/2 cup breadcrumbs",
+      "1/4 cup milk",
+      "1 egg",
+      "2 cloves garlic, minced",
+      "1/4 cup Parmesan",
+      "Italian herbs"
+    ],
+    instructions: [
+      "Preheat oven to 400°F. Line a baking sheet with parchment.",
+      "Soak breadcrumbs in milk for 5 minutes.",
+      "Mix together beef, pork, soaked breadcrumbs, and egg.",
+      "Add garlic, Parmesan, herbs, salt, and pepper.",
+      "Roll mixture into golf ball-sized meatballs.",
+      "Place on baking sheet and bake 20-25 minutes.",
+      "Serve with marinara sauce over pasta."
+    ],
+    comments: [
+      { author: "Mom", avatar: "👩", text: "These are exactly like the ones from the old country!", time: "1 week ago", likes: 6, liked: false },
+      { author: "Grandma Rose", avatar: "👵", text: "My mother taught me this recipe 60 years ago 💕", time: "5 days ago", likes: 15, liked: false }
+    ]
+  },
+  {
+    id: 7,
+    name: "Lemon Bars",
+    emoji: "🍋",
+    meta: "Dessert - 1 hour",
+    ingredients: [
+      "1 cup butter, softened",
+      "1/2 cup powdered sugar",
+      "2 cups flour (divided)",
+      "4 eggs",
+      "2 cups sugar",
+      "1/3 cup lemon juice",
+      "Zest of 2 lemons"
+    ],
+    instructions: [
+      "Preheat oven to 350°F. Line a 9x13 inch pan with parchment.",
+      "Mix butter, powdered sugar, and 2 cups flour for crust.",
+      "Press into pan and bake 15-20 minutes until light golden.",
+      "Whisk eggs, sugar, lemon juice, zest, and 1/4 cup flour.",
+      "Pour lemon mixture over hot crust.",
+      "Bake 20-25 minutes until filling is set.",
+      "Cool completely and dust with powdered sugar before cutting."
+    ],
+    comments: [
+      { author: "Emily", avatar: "👧", text: "So tangy and sweet! Perfect for summer 🌞", time: "6 days ago", likes: 4, liked: false },
+      { author: "Jake", avatar: "👦", text: "Can you make these for my school bake sale?", time: "5 days ago", likes: 2, liked: false }
+    ]
+  },
+  {
+    id: 8,
+    name: "Sunday Pot Roast",
+    emoji: "🥩",
+    meta: "Main Course - 4 hours",
+    ingredients: [
+      "3-4 lb chuck roast",
+      "6 potatoes, quartered",
+      "4 carrots, chunked",
+      "2 onions, quartered",
+      "4 cups beef broth",
+      "2 tbsp tomato paste",
+      "Fresh thyme and rosemary",
+      "Salt and pepper"
+    ],
+    instructions: [
+      "Preheat oven to 325°F. Season roast generously with salt and pepper.",
+      "Sear roast in a Dutch oven until browned on all sides.",
+      "Remove roast and saute onions until softened.",
+      "Add tomato paste and broth, scraping up browned bits.",
+      "Return roast to pot, add herbs, and cover tightly.",
+      "Roast for 3 hours, adding potatoes and carrots last hour.",
+      "Let rest 15 minutes before slicing. Serve with pan juices."
+    ],
+    comments: [
+      { author: "Grandma Rose", avatar: "👵", text: "Your grandfather would come home early just for this!", time: "1 week ago", likes: 11, liked: false },
+      { author: "Mom", avatar: "👩", text: "The house smells amazing when this is in the oven", time: "4 days ago", likes: 5, liked: false },
+      { author: "Emily", avatar: "👧", text: "Sunday dinner tradition! 🙏", time: "2 days ago", likes: 3, liked: false }
+    ]
+  }
+];
+
+function renderRecipes() {
+  const grid = document.getElementById('recipeGrid');
+  grid.innerHTML = recipes.map(recipe => `
+    <div class="recipe-card" onclick="openRecipe(${recipe.id})">
+      <span class="recipe-emoji">${recipe.emoji}</span>
+      <h3 class="recipe-name">${recipe.name}</h3>
+      <p class="recipe-meta">${recipe.meta}</p>
+      <button class="recipe-btn">
+        View Recipe
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </button>
+    </div>
+  `).join('');
+}
+
+function openRecipe(id) {
+  const recipe = recipes.find(r => r.id === id);
+  if (!recipe) return;
+
+  document.getElementById('modalEmoji').textContent = recipe.emoji;
+  document.getElementById('modalName').textContent = recipe.name;
+
+  const ingredientsList = recipe.ingredients.map(ing => `<li>${ing}</li>`).join('');
+  const instructionsList = recipe.instructions.map(inst => `<li><span>${inst}</span></li>`).join('');
+  const commentsList = recipe.comments.map((c, idx) => `
+    <div class="comment">
+      <div class="comment-avatar">${c.avatar}</div>
+      <div class="comment-content">
+        <div class="comment-header">
+          <span class="comment-author">${c.author}</span>
+          <span class="comment-time">${c.time}</span>
+        </div>
+        <p class="comment-text">${c.text}</p>
+        <div class="comment-actions">
+          <button class="comment-action ${c.liked ? 'liked' : ''}" onclick="likeComment(${id}, ${idx}, event)">
+            <svg class="heart" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+            <span>${c.likes}</span>
+          </button>
+          <button class="comment-action" onclick="replyComment(event)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+            <span>Reply</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('modalBody').innerHTML = `
+    <div class="modal-section">
+      <h4 class="modal-section-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+        Ingredients
+      </h4>
+      <ul class="ingredients-list">${ingredientsList}</ul>
+    </div>
+
+    <div class="modal-section">
+      <h4 class="modal-section-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+        Instructions
+      </h4>
+      <ol class="instructions-list">${instructionsList}</ol>
+    </div>
+
+    <div class="modal-section">
+      <h4 class="modal-section-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        Family Comments (${recipe.comments.length})
+      </h4>
+      <div class="comments-container">
+        ${commentsList}
+        <div class="add-comment">
+          <input type="text" class="add-comment-input" placeholder="Add a comment..." id="commentInput">
+          <button class="add-comment-btn" onclick="addComment(${id})">Post</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('modalOverlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(event) {
+  if (event && event.target !== event.currentTarget) return;
+  document.getElementById('modalOverlay').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function likeComment(recipeId, commentIdx, event) {
+  event.stopPropagation();
+  const recipe = recipes.find(r => r.id === recipeId);
+  if (!recipe) return;
+
+  const comment = recipe.comments[commentIdx];
+  if (comment.liked) {
+    comment.likes--;
+    comment.liked = false;
+  } else {
+    comment.likes++;
+    comment.liked = true;
+  }
+
+  openRecipe(recipeId);
+}
+
+function replyComment(event) {
+  event.stopPropagation();
+  document.getElementById('commentInput').focus();
+}
+
+function addComment(recipeId) {
+  const input = document.getElementById('commentInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const recipe = recipes.find(r => r.id === recipeId);
+  if (!recipe) return;
+
+  recipe.comments.push({
+    author: "You",
+    avatar: "😊",
+    text: text,
+    time: "Just now",
+    likes: 0,
+    liked: false
+  });
+
+  input.value = '';
+  openRecipe(recipeId);
+}
+
+function showAddRecipe() {
+  alert("Add Recipe feature coming soon! For now, ask Grandma Rose to share her secret recipes with you.");
+}
+
+function updateOnlineIndicator() {
+  const members = ["Grandma Rose", "Mom", "Emily", "Jake"];
+  const online = Math.floor(Math.random() * 3) + 1;
+  const onlineMembers = members.sort(() => Math.random() - 0.5).slice(0, online);
+  const indicator = document.getElementById('onlineCount');
+
+  if (online === 1) {
+    indicator.textContent = onlineMembers[0] + " is online";
+  } else {
+    indicator.textContent = online + " family members online";
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+
+renderRecipes();
+updateOnlineIndicator();
+setInterval(updateOnlineIndicator, 30000);
+</script>
+</body>
+</html>

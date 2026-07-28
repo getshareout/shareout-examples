@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShareOut Link Preview Demo</title>
+  <meta name="description" content="A live demo of ShareOut link previews for Slack, WhatsApp, and iMessage — with auto-generated preview images.">
+  <meta property="og:title" content="ShareOut Link Preview Demo">
+  <meta property="og:description" content="Paste this URL in Slack or WhatsApp to see title, description, and a screenshot thumbnail.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ShareOut Link Preview Demo">
+  <meta name="twitter:description" content="Paste this URL in Slack or WhatsApp to see title, description, and a screenshot thumbnail.">
+  <script src="https://shareout.site/sdk/shareout.js"></script>
+  <style>
+    :root {
+      --bg: #fafaf9;
+      --surface: #ffffff;
+      --text: #1c1917;
+      --muted: #78716c;
+      --primary: #2563eb;
+      --primary-soft: #dbeafe;
+      --border: #e7e5e4;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% -10%, rgba(37, 99, 235, 0.12), transparent),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
+    }
+    .card {
+      width: min(720px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px;
+      box-shadow: 0 24px 48px -24px rgba(28, 25, 23, 0.18);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+    .lead {
+      font-size: 1.125rem;
+      line-height: 1.6;
+      color: var(--muted);
+      margin-bottom: 32px;
+      max-width: 52ch;
+    }
+    .checks {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .check {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #f5f5f4;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    .check strong { display: block; margin-bottom: 2px; }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+    .footer {
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="eyebrow">Link preview test</div>
+    <h1>ShareOut Link Preview Demo</h1>
+    <p class="lead">
+      This page is published with Open Graph metadata and a regenerated screenshot thumbnail.
+      Share the URL to test unfurling in Slack, WhatsApp, or iMessage.
+    </p>
+    <div class="checks">
+      <div class="check">
+        <span class="dot"></span>
+        <div>
+          <strong>Title</strong>
+          From <code>og:title</code> in artifact HTML
+        </div>
+      </div>
+      <div class="check">
+        <span class="dot"></span>
+        <div>
+          <strong>Description</strong>
+          From <code>og:description</code> — visible in chat apps
+        </div>
+      </div>
+      <div class="check">
+        <span class="dot"></span>
+        <div>
+          <strong>Preview image</strong>
+          Auto-screenshot at 1200×750 via Browser Rendering
+        </div>
+      </div>
+    </div>
+    <p class="footer">Published on ShareOut · Ideas deserve to exist</p>
+  </main>
+</body>
+</html>

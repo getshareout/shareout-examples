@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Q4 2025 Strategy Presentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #0f172a;
+  --bg-light: #1e293b;
+  --bg-card: #1e293b;
+  --accent: #6366f1;
+  --accent-light: #818cf8;
+  --accent-glow: rgba(99, 102, 241, 0.3);
+  --text: #f8fafc;
+  --text-dim: #94a3b8;
+  --text-muted: #64748b;
+  --success: #22c55e;
+  --border: rgba(255,255,255,0.08);
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* Top Bar */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: var(--bg-light);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.top-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo img {
+  width: 26px;
+  height: 26px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.logo span {
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+
+.doc-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.last-edited {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.top-center {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.collaborators {
+  display: flex;
+  align-items: center;
+}
+
+.collab-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--bg-light);
+  margin-left: -8px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-card);
+  position: relative;
+}
+
+.collab-avatar:first-child { margin-left: 0; }
+
+.collab-avatar .online-dot {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  background: var(--success);
+  border-radius: 50%;
+  border: 2px solid var(--bg-light);
+}
+
+.editing-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: rgba(99, 102, 241, 0.15);
+  border-radius: 100px;
+  font-size: 11px;
+  color: var(--accent-light);
+}
+
+.editing-indicator .pulse {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+}
+
+.btn-ghost:hover {
+  background: rgba(255,255,255,0.05);
+  color: var(--text);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: var(--accent-light);
+  box-shadow: 0 4px 20px var(--accent-glow);
+}
+
+.btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Main Content */
+.main-content {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Sidebar Thumbnails */
+.sidebar {
+  width: 160px;
+  background: var(--bg);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 12px;
+  flex-shrink: 0;
+}
+
+.sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 2px;
+}
+
+.thumbnail {
+  position: relative;
+  background: var(--bg-card);
+  border: 2px solid transparent;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  padding: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  aspect-ratio: 16/9;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.thumbnail:hover {
+  border-color: var(--border);
+}
+
+.thumbnail.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+
+.thumbnail-number {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font-size: 9px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.thumbnail-title {
+  font-size: 8px;
+  color: var(--text-dim);
+  text-align: center;
+  margin-top: 4px;
+}
+
+.thumbnail-icon {
+  font-size: 18px;
+}
+
+/* Slide Area */
+.slide-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  overflow: hidden;
+}
+
+.slide-container {
+  flex: 1;
+  background: linear-gradient(135deg, var(--bg-card) 0%, #0f172a 100%);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.slide-content {
+  flex: 1;
+  padding: 40px;
+  display: none;
+  flex-direction: column;
+  animation: slideIn 0.4s ease;
+}
+
+.slide-content.active {
+  display: flex;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.slide-number-indicator {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* Slide Styles */
+.slide-tag {
+  display: inline-block;
+  background: rgba(99, 102, 241, 0.2);
+  color: var(--accent-light);
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 16px;
+  width: fit-content;
+}
+
+.slide-title {
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 12px;
+  line-height: 1.1;
+}
+
+.slide-subtitle {
+  font-size: 16px;
+  color: var(--text-dim);
+  max-width: 600px;
+  line-height: 1.6;
+}
+
+/* Title Slide */
+.title-slide {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.title-slide .slide-tag {
+  margin-bottom: 24px;
+}
+
+.title-slide .slide-title {
+  font-size: clamp(36px, 5vw, 56px);
+  background: linear-gradient(135deg, var(--text) 0%, var(--accent-light) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 20px;
+}
+
+.title-slide .date {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-top: 24px;
+}
+
+.title-slide .presenter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 12px 20px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 100px;
+}
+
+.title-slide .presenter-avatar {
+  font-size: 20px;
+}
+
+.title-slide .presenter-info {
+  text-align: left;
+}
+
+.title-slide .presenter-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.title-slide .presenter-role {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Bullet Points */
+.bullet-list {
+  list-style: none;
+  margin-top: 24px;
+}
+
+.bullet-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-size: 15px;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+.bullet-list li::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  border-radius: 2px;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+/* Charts */
+.chart-container {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  padding: 20px 0;
+  margin-top: 20px;
+}
+
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  height: 200px;
+  flex: 1;
+  max-width: 500px;
+}
+
+.bar-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.bar {
+  width: 100%;
+  background: linear-gradient(to top, var(--accent), var(--accent-light));
+  border-radius: 6px 6px 0 0;
+  position: relative;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  animation: barGrow 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  min-height: 20px;
+}
+
+@keyframes barGrow {
+  to { transform: scaleY(1); }
+}
+
+.bar-value {
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.bar-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* Pie Chart */
+.pie-chart-container {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  margin-top: 30px;
+}
+
+.pie-chart {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: conic-gradient(
+    #6366f1 0deg 126deg,
+    #8b5cf6 126deg 216deg,
+    #a78bfa 216deg 288deg,
+    #c4b5fd 288deg 360deg
+  );
+  position: relative;
+  animation: pieRotate 1s ease forwards;
+}
+
+@keyframes pieRotate {
+  from { transform: rotate(-90deg); opacity: 0; }
+  to { transform: rotate(0deg); opacity: 1; }
+}
+
+.pie-chart::after {
+  content: '';
+  position: absolute;
+  inset: 40px;
+  background: var(--bg-card);
+  border-radius: 50%;
+}
+
+.pie-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.legend-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.legend-value {
+  margin-left: auto;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Insight Callout */
+.insight-callout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.2);
+  border-radius: 10px;
+  margin-top: 20px;
+  font-size: 14px;
+  color: #4ade80;
+  animation: insightPop 0.5s ease 0.5s both;
+}
+
+@keyframes insightPop {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.insight-icon {
+  font-size: 18px;
+}
+
+/* Grid Layout */
+.content-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.grid-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  animation: cardFade 0.4s ease both;
+}
+
+.grid-card:nth-child(1) { animation-delay: 0.1s; }
+.grid-card:nth-child(2) { animation-delay: 0.2s; }
+.grid-card:nth-child(3) { animation-delay: 0.3s; }
+.grid-card:nth-child(4) { animation-delay: 0.4s; }
+
+@keyframes cardFade {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.grid-card-icon {
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+
+.grid-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.grid-card-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* Timeline */
+.timeline {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  margin-top: 30px;
+  position: relative;
+  padding: 0 20px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  height: 2px;
+  background: var(--border);
+}
+
+.timeline-item {
+  flex: 1;
+  text-align: center;
+  position: relative;
+  animation: timelinePop 0.4s ease both;
+}
+
+.timeline-item:nth-child(1) { animation-delay: 0.1s; }
+.timeline-item:nth-child(2) { animation-delay: 0.2s; }
+.timeline-item:nth-child(3) { animation-delay: 0.3s; }
+.timeline-item:nth-child(4) { animation-delay: 0.4s; }
+
+@keyframes timelinePop {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.timeline-dot {
+  width: 40px;
+  height: 40px;
+  background: var(--bg-card);
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+  font-size: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.timeline-date {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-light);
+  margin-bottom: 4px;
+}
+
+.timeline-label {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* Metrics Grid */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.metric-card {
+  background: rgba(99, 102, 241, 0.1);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  animation: metricPop 0.4s ease both;
+}
+
+.metric-card:nth-child(1) { animation-delay: 0.1s; }
+.metric-card:nth-child(2) { animation-delay: 0.2s; }
+.metric-card:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes metricPop {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.metric-value {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--accent-light);
+  margin-bottom: 4px;
+}
+
+.metric-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Risk Cards */
+.risk-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.risk-card {
+  background: rgba(255,255,255,0.03);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  gap: 12px;
+  animation: cardFade 0.4s ease both;
+}
+
+.risk-card:nth-child(1) { animation-delay: 0.1s; }
+.risk-card:nth-child(2) { animation-delay: 0.2s; }
+.risk-card:nth-child(3) { animation-delay: 0.3s; }
+.risk-card:nth-child(4) { animation-delay: 0.4s; }
+
+.risk-icon {
+  font-size: 24px;
+}
+
+.risk-content {
+  flex: 1;
+}
+
+.risk-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.risk-severity {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.risk-severity.high { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+.risk-severity.medium { background: rgba(251, 191, 36, 0.2); color: #fbbf24; }
+.risk-severity.low { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+
+.risk-mitigation {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* Team Grid */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.team-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  animation: cardFade 0.4s ease both;
+}
+
+.team-card:nth-child(1) { animation-delay: 0.1s; }
+.team-card:nth-child(2) { animation-delay: 0.2s; }
+.team-card:nth-child(3) { animation-delay: 0.3s; }
+.team-card:nth-child(4) { animation-delay: 0.4s; }
+
+.team-avatar {
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+
+.team-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.team-role {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.team-growth {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  padding: 4px 8px;
+  background: rgba(34, 197, 94, 0.1);
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #4ade80;
+}
+
+/* Thank You Slide */
+.thankyou-slide {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.thankyou-slide .slide-title {
+  font-size: clamp(40px, 6vw, 64px);
+  background: linear-gradient(135deg, var(--accent-light) 0%, #a78bfa 50%, #c4b5fd 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.thankyou-slide .contact-info {
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.thankyou-slide .contact-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-dim);
+}
+
+.thankyou-slide .contact-item span {
+  color: var(--text);
+}
+
+/* Progress Bar */
+.progress-bar {
+  height: 3px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-light));
+  transition: width 0.3s ease;
+}
+
+/* Keyboard Hint */
+.keyboard-hint {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 8px;
+  opacity: 0.5;
+}
+
+.key {
+  padding: 4px 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .slide-content { padding: 24px; }
+  .content-grid { grid-template-columns: 1fr; }
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  .team-grid { grid-template-columns: repeat(2, 1fr); }
+  .pie-chart-container { flex-direction: column; gap: 20px; }
+}
+
+@media (max-width: 600px) {
+  .top-bar { padding: 10px 12px; }
+  .top-center { display: none; }
+  .slide-content { padding: 16px; }
+  .bar-chart { height: 150px; }
+  .timeline { flex-wrap: wrap; gap: 16px; }
+  .timeline-item { flex: 1 1 40%; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top-bar">
+    <div class="top-left">
+      <div class="logo">
+        <img src="/brand/logo-mark.png" alt="" width="26" height="26" aria-hidden="true">
+        <span>ShareOut</span>
+      </div>
+      <div>
+        <div class="doc-title">Q4 2025 Strategy</div>
+        <div class="last-edited">Last edited 2 minutes ago</div>
+      </div>
+    </div>
+
+    <div class="top-center">
+      <div class="collaborators">
+        <div class="collab-avatar">
+          <span>&#x1F468;&#x200D;&#x1F4BC;</span>
+          <span class="online-dot"></span>
+        </div>
+        <div class="collab-avatar">
+          <span>&#x1F469;&#x200D;&#x1F4BC;</span>
+          <span class="online-dot"></span>
+        </div>
+        <div class="collab-avatar">
+          <span>&#x1F9D1;&#x200D;&#x1F4BC;</span>
+        </div>
+      </div>
+      <div class="editing-indicator">
+        <span class="pulse"></span>
+        Sarah is editing...
+      </div>
+    </div>
+
+    <div class="top-right">
+      <button class="btn btn-ghost">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/>
+          <polyline points="16 6 12 2 8 6"/>
+          <line x1="12" y1="2" x2="12" y2="15"/>
+        </svg>
+        Share
+      </button>
+      <button class="btn btn-primary" onclick="togglePresent()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="5 3 19 12 5 21 5 3"/>
+        </svg>
+        Present
+      </button>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="sidebar" id="sidebar"></div>
+
+    <div class="slide-area">
+      <div class="slide-container" id="slideContainer"></div>
+    </div>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="keyboard-hint">
+  <span class="key">&larr;</span>
+  <span class="key">&rarr;</span>
+</div>
+
+<script>
+const slides = [
+  {
+    id: 1,
+    title: "Title",
+    icon: "&#x1F3AF;",
+    content: `
+      <div class="slide-content active title-slide" data-slide="1">
+        <span class="slide-number-indicator">1 / 12</span>
+        <div class="slide-tag">Strategic Planning</div>
+        <h1 class="slide-title">Q4 2025 Strategy</h1>
+        <p class="slide-subtitle">Accelerating Growth Through Innovation</p>
+        <div class="date">October - December 2025</div>
+        <div class="presenter">
+          <span class="presenter-avatar">&#x1F468;&#x200D;&#x1F4BC;</span>
+          <div class="presenter-info">
+            <div class="presenter-name">Marcus Chen</div>
+            <div class="presenter-role">Chief Strategy Officer</div>
+          </div>
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 2,
+    title: "Summary",
+    icon: "&#x1F4CB;",
+    content: `
+      <div class="slide-content" data-slide="2">
+        <span class="slide-number-indicator">2 / 12</span>
+        <div class="slide-tag">Overview</div>
+        <h2 class="slide-title">Executive Summary</h2>
+        <p class="slide-subtitle">Key priorities and targets for Q4 2025</p>
+        <ul class="bullet-list">
+          <li>Achieve 47% year-over-year revenue growth through market expansion</li>
+          <li>Launch 3 new product features to strengthen competitive positioning</li>
+          <li>Expand enterprise customer base by 35% in key verticals</li>
+          <li>Improve operational efficiency with 20% cost reduction initiatives</li>
+          <li>Scale team capacity to support projected 2026 growth trajectory</li>
+        </ul>
+        <div class="insight-callout">
+          <span class="insight-icon">&#x1F4A1;</span>
+          Q4 sets the foundation for our most ambitious year yet
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 3,
+    title: "Revenue",
+    icon: "&#x1F4C8;",
+    content: `
+      <div class="slide-content" data-slide="3">
+        <span class="slide-number-indicator">3 / 12</span>
+        <div class="slide-tag">Financial Performance</div>
+        <h2 class="slide-title">Revenue Growth</h2>
+        <p class="slide-subtitle">Quarterly revenue performance and projections</p>
+        <div class="chart-container">
+          <div class="bar-chart">
+            <div class="bar-group">
+              <div class="bar" style="height: 45%"><span class="bar-value">$2.4M</span></div>
+              <span class="bar-label">Q1</span>
+            </div>
+            <div class="bar-group">
+              <div class="bar" style="height: 58%; animation-delay: 0.1s"><span class="bar-value">$3.1M</span></div>
+              <span class="bar-label">Q2</span>
+            </div>
+            <div class="bar-group">
+              <div class="bar" style="height: 72%; animation-delay: 0.2s"><span class="bar-value">$3.8M</span></div>
+              <span class="bar-label">Q3</span>
+            </div>
+            <div class="bar-group">
+              <div class="bar" style="height: 100%; animation-delay: 0.3s"><span class="bar-value">$5.2M</span></div>
+              <span class="bar-label">Q4</span>
+            </div>
+          </div>
+        </div>
+        <div class="insight-callout">
+          <span class="insight-icon">&#x1F4C8;</span>
+          +47% projected growth vs Q4 2024
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 4,
+    title: "Market",
+    icon: "&#x1F30D;",
+    content: `
+      <div class="slide-content" data-slide="4">
+        <span class="slide-number-indicator">4 / 12</span>
+        <div class="slide-tag">Market Analysis</div>
+        <h2 class="slide-title">Market Analysis</h2>
+        <p class="slide-subtitle">Revenue distribution by segment</p>
+        <div class="pie-chart-container">
+          <div class="pie-chart"></div>
+          <div class="pie-legend">
+            <div class="legend-item">
+              <span class="legend-color" style="background: #6366f1"></span>
+              Enterprise
+              <span class="legend-value">35%</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-color" style="background: #8b5cf6"></span>
+              Mid-Market
+              <span class="legend-value">25%</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-color" style="background: #a78bfa"></span>
+              SMB
+              <span class="legend-value">20%</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-color" style="background: #c4b5fd"></span>
+              Self-Serve
+              <span class="legend-value">20%</span>
+            </div>
+          </div>
+        </div>
+        <div class="insight-callout">
+          <span class="insight-icon">&#x1F3E2;</span>
+          Enterprise segment grew 52% this quarter
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 5,
+    title: "Initiatives",
+    icon: "&#x1F680;",
+    content: `
+      <div class="slide-content" data-slide="5">
+        <span class="slide-number-indicator">5 / 12</span>
+        <div class="slide-tag">Strategic Focus</div>
+        <h2 class="slide-title">Key Initiatives</h2>
+        <p class="slide-subtitle">Priority projects driving Q4 success</p>
+        <div class="content-grid">
+          <div class="grid-card">
+            <div class="grid-card-icon">&#x1F310;</div>
+            <div class="grid-card-title">Global Expansion</div>
+            <div class="grid-card-desc">Launch in 5 new EMEA markets with localized support</div>
+          </div>
+          <div class="grid-card">
+            <div class="grid-card-icon">&#x1F916;</div>
+            <div class="grid-card-title">AI Integration</div>
+            <div class="grid-card-desc">Deploy ML-powered features across product suite</div>
+          </div>
+          <div class="grid-card">
+            <div class="grid-card-icon">&#x1F91D;</div>
+            <div class="grid-card-title">Partner Program</div>
+            <div class="grid-card-desc">Onboard 50+ channel partners for distribution</div>
+          </div>
+          <div class="grid-card">
+            <div class="grid-card-icon">&#x26A1;</div>
+            <div class="grid-card-title">Platform Performance</div>
+            <div class="grid-card-desc">Achieve 99.99% uptime with edge infrastructure</div>
+          </div>
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 6,
+    title: "Product",
+    icon: "&#x1F4E6;",
+    content: `
+      <div class="slide-content" data-slide="6">
+        <span class="slide-number-indicator">6 / 12</span>
+        <div class="slide-tag">Product Development</div>
+        <h2 class="slide-title">Product Roadmap</h2>
+        <p class="slide-subtitle">Planned releases and feature enhancements</p>
+        <div class="content-grid">
+          <div class="grid-card">
+            <div class="grid-card-icon">&#x1F4AC;</div>
+            <div class="grid-card-title">Real-time Collaboration</div>
+            <div class="grid-card-desc">Multi-user editing with presence indicators</div>
+          </div>
+          <div class="grid-card">
+            <div class="grid-card-icon">&#x1F4CA;</div>
+            <div class="grid-card-title">Advanced Analytics</div>
+            <div class="grid-card-desc">Custom dashboards with predictive insights</div>
+          </div>
+          <div class="grid-card">
+            <div class="grid-card-icon">&#x1F512;</div>
+            <div class="grid-card-title">Enterprise Security</div>
+            <div class="grid-card-desc">SOC 2 Type II and HIPAA compliance</div>
+          </div>
+          <div class="grid-card">
+            <div class="grid-card-icon">&#x1F50C;</div>
+            <div class="grid-card-title">API Expansion</div>
+            <div class="grid-card-desc">50+ new endpoints for developer ecosystem</div>
+          </div>
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 7,
+    title: "Team",
+    icon: "&#x1F465;",
+    content: `
+      <div class="slide-content" data-slide="7">
+        <span class="slide-number-indicator">7 / 12</span>
+        <div class="slide-tag">People & Culture</div>
+        <h2 class="slide-title">Team Growth</h2>
+        <p class="slide-subtitle">Building world-class talent across departments</p>
+        <div class="team-grid">
+          <div class="team-card">
+            <div class="team-avatar">&#x1F469;&#x200D;&#x1F4BB;</div>
+            <div class="team-name">Engineering</div>
+            <div class="team-role">45 members</div>
+            <div class="team-growth">+12 this quarter</div>
+          </div>
+          <div class="team-card">
+            <div class="team-avatar">&#x1F4BC;</div>
+            <div class="team-name">Sales</div>
+            <div class="team-role">28 members</div>
+            <div class="team-growth">+8 this quarter</div>
+          </div>
+          <div class="team-card">
+            <div class="team-avatar">&#x1F3A8;</div>
+            <div class="team-name">Design</div>
+            <div class="team-role">12 members</div>
+            <div class="team-growth">+4 this quarter</div>
+          </div>
+          <div class="team-card">
+            <div class="team-avatar">&#x1F4E3;</div>
+            <div class="team-name">Marketing</div>
+            <div class="team-role">15 members</div>
+            <div class="team-growth">+5 this quarter</div>
+          </div>
+        </div>
+        <div class="insight-callout">
+          <span class="insight-icon">&#x1F91D;</span>
+          29 new team members joining in Q4
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 8,
+    title: "Budget",
+    icon: "&#x1F4B0;",
+    content: `
+      <div class="slide-content" data-slide="8">
+        <span class="slide-number-indicator">8 / 12</span>
+        <div class="slide-tag">Financial Planning</div>
+        <h2 class="slide-title">Budget Allocation</h2>
+        <p class="slide-subtitle">Q4 2025 investment priorities</p>
+        <div class="chart-container">
+          <div class="bar-chart">
+            <div class="bar-group">
+              <div class="bar" style="height: 100%"><span class="bar-value">$2.1M</span></div>
+              <span class="bar-label">R&D</span>
+            </div>
+            <div class="bar-group">
+              <div class="bar" style="height: 76%; animation-delay: 0.1s"><span class="bar-value">$1.6M</span></div>
+              <span class="bar-label">Sales</span>
+            </div>
+            <div class="bar-group">
+              <div class="bar" style="height: 57%; animation-delay: 0.2s"><span class="bar-value">$1.2M</span></div>
+              <span class="bar-label">Marketing</span>
+            </div>
+            <div class="bar-group">
+              <div class="bar" style="height: 38%; animation-delay: 0.3s"><span class="bar-value">$0.8M</span></div>
+              <span class="bar-label">Ops</span>
+            </div>
+          </div>
+        </div>
+        <div class="insight-callout">
+          <span class="insight-icon">&#x1F4B8;</span>
+          Total Q4 Budget: $5.7M (+23% YoY)
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 9,
+    title: "Risks",
+    icon: "&#x26A0;&#xFE0F;",
+    content: `
+      <div class="slide-content" data-slide="9">
+        <span class="slide-number-indicator">9 / 12</span>
+        <div class="slide-tag">Risk Management</div>
+        <h2 class="slide-title">Risk Assessment</h2>
+        <p class="slide-subtitle">Identified risks and mitigation strategies</p>
+        <div class="risk-grid">
+          <div class="risk-card">
+            <div class="risk-icon">&#x1F4B1;</div>
+            <div class="risk-content">
+              <span class="risk-severity high">High</span>
+              <div class="risk-title">Market Volatility</div>
+              <div class="risk-mitigation">Diversify revenue streams and maintain 6-month runway</div>
+            </div>
+          </div>
+          <div class="risk-card">
+            <div class="risk-icon">&#x1F465;</div>
+            <div class="risk-content">
+              <span class="risk-severity medium">Medium</span>
+              <div class="risk-title">Talent Competition</div>
+              <div class="risk-mitigation">Enhanced compensation packages and remote-first culture</div>
+            </div>
+          </div>
+          <div class="risk-card">
+            <div class="risk-icon">&#x1F6E0;&#xFE0F;</div>
+            <div class="risk-content">
+              <span class="risk-severity medium">Medium</span>
+              <div class="risk-title">Technical Debt</div>
+              <div class="risk-mitigation">Dedicated 20% sprint capacity for infrastructure</div>
+            </div>
+          </div>
+          <div class="risk-card">
+            <div class="risk-icon">&#x1F512;</div>
+            <div class="risk-content">
+              <span class="risk-severity low">Low</span>
+              <div class="risk-title">Compliance Changes</div>
+              <div class="risk-mitigation">Proactive monitoring and legal advisory partnership</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 10,
+    title: "Timeline",
+    icon: "&#x1F4C5;",
+    content: `
+      <div class="slide-content" data-slide="10">
+        <span class="slide-number-indicator">10 / 12</span>
+        <div class="slide-tag">Execution Plan</div>
+        <h2 class="slide-title">Q4 Timeline</h2>
+        <p class="slide-subtitle">Key milestones and deliverables</p>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot">&#x1F680;</div>
+            <div class="timeline-date">Oct 1</div>
+            <div class="timeline-label">Kickoff &<br/>Planning</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot">&#x1F3AF;</div>
+            <div class="timeline-date">Oct 31</div>
+            <div class="timeline-label">Phase 1<br/>Launch</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot">&#x1F4CA;</div>
+            <div class="timeline-date">Nov 30</div>
+            <div class="timeline-label">Mid-Quarter<br/>Review</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot">&#x1F3C6;</div>
+            <div class="timeline-date">Dec 31</div>
+            <div class="timeline-label">Q4 Goals<br/>Complete</div>
+          </div>
+        </div>
+        <div class="insight-callout" style="margin-top: 40px;">
+          <span class="insight-icon">&#x23F0;</span>
+          Weekly syncs every Tuesday at 10am PST
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 11,
+    title: "Metrics",
+    icon: "&#x1F4CA;",
+    content: `
+      <div class="slide-content" data-slide="11">
+        <span class="slide-number-indicator">11 / 12</span>
+        <div class="slide-tag">Performance Tracking</div>
+        <h2 class="slide-title">Success Metrics</h2>
+        <p class="slide-subtitle">Key performance indicators for Q4</p>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-value">$5.2M</div>
+            <div class="metric-label">Revenue Target</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">150+</div>
+            <div class="metric-label">New Enterprise Deals</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">95%</div>
+            <div class="metric-label">Customer Retention</div>
+          </div>
+        </div>
+        <div class="content-grid" style="margin-top: 20px;">
+          <div class="grid-card">
+            <div class="grid-card-icon">&#x1F4C9;</div>
+            <div class="grid-card-title">NPS Score: 72+</div>
+            <div class="grid-card-desc">Maintain industry-leading satisfaction</div>
+          </div>
+          <div class="grid-card">
+            <div class="grid-card-icon">&#x23F1;&#xFE0F;</div>
+            <div class="grid-card-title">Time to Value: &lt;48h</div>
+            <div class="grid-card-desc">Faster onboarding for new customers</div>
+          </div>
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 12,
+    title: "Q&A",
+    icon: "&#x2753;",
+    content: `
+      <div class="slide-content thankyou-slide" data-slide="12">
+        <span class="slide-number-indicator">12 / 12</span>
+        <h1 class="slide-title">Thank You</h1>
+        <p class="slide-subtitle">Questions & Discussion</p>
+        <div class="contact-info">
+          <div class="contact-item">
+            &#x1F4E7; <span>strategy@company.com</span>
+          </div>
+          <div class="contact-item">
+            &#x1F4C4; <span>shareout.site/a/q4-strategy</span>
+          </div>
+        </div>
+      </div>
+    `
+  }
+];
+
+let currentSlide = 1;
+
+function init() {
+  renderSidebar();
+  renderSlides();
+  updateProgress();
+
+  document.addEventListener('keydown', handleKeydown);
+}
+
+function renderSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  sidebar.innerHTML = slides.map(slide => `
+    <div class="thumbnail ${slide.id === currentSlide ? 'active' : ''}" onclick="goToSlide(${slide.id})">
+      <span class="thumbnail-number">${slide.id}</span>
+      <span class="thumbnail-icon">${slide.icon}</span>
+      <span class="thumbnail-title">${slide.title}</span>
+    </div>
+  `).join('');
+}
+
+function renderSlides() {
+  const container = document.getElementById('slideContainer');
+  container.innerHTML = slides.map(slide => slide.content).join('');
+  updateActiveSlide();
+}
+
+function updateActiveSlide() {
+  document.querySelectorAll('.slide-content').forEach(el => {
+    el.classList.remove('active');
+  });
+  document.querySelectorAll('.thumbnail').forEach(el => {
+    el.classList.remove('active');
+  });
+
+  const activeSlide = document.querySelector(`[data-slide="${currentSlide}"]`);
+  if (activeSlide) activeSlide.classList.add('active');
+
+  const activeThumbnail = document.querySelector(`.thumbnail:nth-child(${currentSlide})`);
+  if (activeThumbnail) {
+    activeThumbnail.classList.add('active');
+    activeThumbnail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const progress = (currentSlide / slides.length) * 100;
+  document.getElementById('progressFill').style.width = progress + '%';
+}
+
+function goToSlide(num) {
+  if (num >= 1 && num <= slides.length) {
+    currentSlide = num;
+    updateActiveSlide();
+  }
+}
+
+function nextSlide() {
+  if (currentSlide < slides.length) {
+    currentSlide++;
+    updateActiveSlide();
+  }
+}
+
+function prevSlide() {
+  if (currentSlide > 1) {
+    currentSlide--;
+    updateActiveSlide();
+  }
+}
+
+function handleKeydown(e) {
+  if (e.key === 'ArrowRight' || e.key === ' ') {
+    e.preventDefault();
+    nextSlide();
+  } else if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    prevSlide();
+  }
+}
+
+function togglePresent() {
+  if (document.fullscreenElement) {
+    document.exitFullscreen();
+  } else {
+    document.documentElement.requestFullscreen();
+  }
+}
+
+init();
+</script>
+</body>
+</html>

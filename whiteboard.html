@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collaborative Whiteboard - ShareOut Demo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f5f5;
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    .toolbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 50px;
+      background: #fff;
+      border-bottom: 1px solid #ddd;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 12px;
+      z-index: 100;
+    }
+
+    .toolbar-group {
+      display: flex;
+      gap: 4px;
+      padding: 0 8px;
+      border-right: 1px solid #eee;
+    }
+
+    .toolbar-group:last-child {
+      border-right: none;
+    }
+
+    .tool-btn {
+      width: 36px;
+      height: 36px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .tool-btn:hover {
+      background: #f0f0f0;
+    }
+
+    .tool-btn.active {
+      background: #4f46e5;
+      border-color: #4f46e5;
+      color: #fff;
+    }
+
+    .color-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .color-btn.active {
+      border-color: #333;
+    }
+
+    .status {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+    }
+
+    .status-dot.connected {
+      background: #22c55e;
+    }
+
+    .users-list {
+      display: flex;
+      gap: -8px;
+    }
+
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      margin-left: -8px;
+    }
+
+    .user-avatar:first-child {
+      margin-left: 0;
+    }
+
+    .canvas-container {
+      position: fixed;
+      top: 50px;
+      left: 0;
+      right: 300px;
+      bottom: 0;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    #whiteboard {
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .cursor {
+      position: absolute;
+      pointer-events: none;
+      z-index: 50;
+      transition: transform 0.1s ease-out;
+    }
+
+    .cursor-pointer {
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-bottom: 12px solid;
+      transform: rotate(-45deg);
+    }
+
+    .cursor-label {
+      position: absolute;
+      top: 12px;
+      left: 8px;
+      background: inherit;
+      color: #fff;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .comments-panel {
+      position: fixed;
+      top: 50px;
+      right: 0;
+      width: 300px;
+      bottom: 0;
+      background: #fff;
+      border-left: 1px solid #ddd;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .comments-header {
+      padding: 16px;
+      border-bottom: 1px solid #eee;
+      font-weight: 600;
+    }
+
+    .comments-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .comment {
+      background: #f9f9f9;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .comment-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .comment-author {
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .comment-time {
+      color: #999;
+      font-size: 11px;
+    }
+
+    .comment-content {
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .comment-context {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #eee;
+      font-size: 11px;
+      color: #666;
+    }
+
+    .comment-form {
+      padding: 16px;
+      border-top: 1px solid #eee;
+    }
+
+    .comment-form textarea {
+      width: 100%;
+      height: 60px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 14px;
+      resize: none;
+      font-family: inherit;
+    }
+
+    .comment-form textarea:focus {
+      outline: none;
+      border-color: #4f46e5;
+    }
+
+    .comment-form button {
+      margin-top: 8px;
+      width: 100%;
+      padding: 8px;
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .comment-form button:hover {
+      background: #4338ca;
+    }
+
+    .comment-form button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .name-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .name-modal-content {
+      background: #fff;
+      padding: 24px;
+      border-radius: 12px;
+      width: 320px;
+    }
+
+    .name-modal h2 {
+      margin-bottom: 16px;
+    }
+
+    .name-modal input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .name-modal input:focus {
+      outline: none;
+      border-color: #4f46e5;
+    }
+
+    .name-modal button {
+      width: 100%;
+      padding: 10px;
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .shape-preview {
+      position: absolute;
+      pointer-events: none;
+      border: 2px dashed #4f46e5;
+      background: rgba(79, 70, 229, 0.1);
+    }
+
+    .selection-box {
+      position: absolute;
+      pointer-events: none;
+      border: 1px dashed #4f46e5;
+      background: rgba(79, 70, 229, 0.05);
+    }
+  </style>
+</head>
+<body>
+  <div class="name-modal" id="nameModal">
+    <div class="name-modal-content">
+      <h2>Join Whiteboard</h2>
+      <input type="text" id="nameInput" placeholder="Enter your name" maxlength="20">
+      <button id="joinBtn">Join</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <button class="tool-btn active" data-tool="freehand" title="Freehand">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+          <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+          <path d="M2 2l7.586 7.586"/>
+        </svg>
+      </button>
+      <button class="tool-btn" data-tool="rect" title="Rectangle">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+        </svg>
+      </button>
+      <button class="tool-btn" data-tool="circle" title="Circle">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/>
+        </svg>
+      </button>
+      <button class="tool-btn" data-tool="line" title="Line">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="5" y1="19" x2="19" y2="5"/>
+        </svg>
+      </button>
+    </div>
+    <div class="toolbar-group">
+      <button class="color-btn active" data-color="#000000" style="background:#000"></button>
+      <button class="color-btn" data-color="#ef4444" style="background:#ef4444"></button>
+      <button class="color-btn" data-color="#22c55e" style="background:#22c55e"></button>
+      <button class="color-btn" data-color="#3b82f6" style="background:#3b82f6"></button>
+      <button class="color-btn" data-color="#f59e0b" style="background:#f59e0b"></button>
+      <button class="color-btn" data-color="#8b5cf6" style="background:#8b5cf6"></button>
+    </div>
+    <div class="toolbar-group">
+      <button class="tool-btn" id="clearBtn" title="Clear All">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+        </svg>
+      </button>
+      <button class="tool-btn" id="undoBtn" title="Undo">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 7v6h6"/>
+          <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+        </svg>
+      </button>
+    </div>
+    <div class="status">
+      <div class="users-list" id="usersList"></div>
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">Connecting...</span>
+    </div>
+  </div>
+
+  <div class="canvas-container" id="canvasContainer">
+    <canvas id="whiteboard"></canvas>
+  </div>
+
+  <div class="comments-panel">
+    <div class="comments-header">Comments</div>
+    <div class="comments-list" id="commentsList"></div>
+    <div class="comment-form">
+      <textarea id="commentInput" placeholder="Add a comment about the selected area..."></textarea>
+      <button id="addCommentBtn" disabled>Add Comment</button>
+    </div>
+  </div>
+
+  <script src="https://shareout.site/sdk/shareout.js"></script>
+  <script type="module">
+    let Y;
+    try {
+      Y = await import('https://esm.sh/yjs@13.6.30');
+    } catch (error) {
+      console.warn('Yjs failed to load, running in local-only mode:', error);
+    }
+
+    const ShareOut = window.ShareOut;
+    const COLORS = ['#ef4444', '#22c55e', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
+
+    // Safe localStorage wrapper
+    const storage = {
+      get(key) {
+        try { return localStorage.getItem(key); } catch { return null; }
+      },
+      set(key, value) {
+        try { localStorage.setItem(key, value); } catch {}
+      }
+    };
+
+    // ShareOut SDK instance for persistence
+    let shareout = null;
+    try {
+      shareout = new ShareOut();
+    } catch (e) {
+      console.warn('ShareOut SDK not available, persistence disabled');
+    }
+
+    class CollaborativeWhiteboard {
+      constructor() {
+        this.canvas = document.getElementById('whiteboard');
+        this.ctx = this.canvas.getContext('2d');
+        this.container = document.getElementById('canvasContainer');
+
+        this.currentTool = 'freehand';
+        this.currentColor = '#000000';
+        this.isDrawing = false;
+        this.startPoint = null;
+        this.currentPath = [];
+
+        this.shapes = [];
+        this.userName = '';
+        this.userId = this.generateId();
+        this.userColor = COLORS[Math.floor(Math.random() * COLORS.length)];
+
+        this.cursors = new Map();
+        this.doc = null;
+        this.sharedShapes = null;
+        this.undoManager = null;
+        this.connected = false;
+
+        this.comments = [];
+        this.selectedArea = null;
+
+        this.setupCanvas();
+        this.setupEventListeners();
+        this.setupNameModal();
+      }
+
+      generateId() {
+        return Math.random().toString(36).substring(2, 10);
+      }
+
+      setupCanvas() {
+        this.resizeCanvas();
+        window.addEventListener('resize', () => this.resizeCanvas());
+      }
+
+      resizeCanvas() {
+        const rect = this.container.getBoundingClientRect();
+        this.canvas.width = rect.width;
+        this.canvas.height = rect.height;
+        this.render();
+      }
+
+      setupEventListeners() {
+        this.canvas.addEventListener('mousedown', (e) => this.onMouseDown(e));
+        this.canvas.addEventListener('mousemove', (e) => this.onMouseMove(e));
+        this.canvas.addEventListener('mouseup', (e) => this.onMouseUp(e));
+        this.canvas.addEventListener('mouseleave', (e) => this.onMouseLeave(e));
+
+        document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.tool-btn[data-tool]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            this.currentTool = btn.dataset.tool;
+          });
+        });
+
+        document.querySelectorAll('.color-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            this.currentColor = btn.dataset.color;
+          });
+        });
+
+        document.getElementById('clearBtn').addEventListener('click', () => this.clearAll());
+        document.getElementById('undoBtn').addEventListener('click', () => this.undo());
+        document.getElementById('addCommentBtn').addEventListener('click', () => this.addComment());
+
+        document.getElementById('commentInput').addEventListener('input', (e) => {
+          document.getElementById('addCommentBtn').disabled = !e.target.value.trim();
+        });
+      }
+
+      setupNameModal() {
+        const modal = document.getElementById('nameModal');
+        const input = document.getElementById('nameInput');
+        const btn = document.getElementById('joinBtn');
+
+        const savedName = storage.get('whiteboard_name');
+        if (savedName) {
+          input.value = savedName;
+        }
+
+        const join = () => {
+          const name = input.value.trim();
+          if (name) {
+            this.userName = name;
+            storage.set('whiteboard_name', name);
+            modal.style.display = 'none';
+            this.initRealtime();
+          }
+        };
+
+        btn.addEventListener('click', join);
+        input.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') join();
+        });
+
+        input.focus();
+      }
+
+      async initRealtime() {
+        this.updateStatus('connecting');
+
+        try {
+          // Load persisted shapes from ShareOut
+          await this.loadPersistedData();
+
+          // Check if Yjs is loaded
+          if (typeof Y === 'undefined') {
+            console.warn('Yjs not loaded, running in local-only mode');
+            this.connected = true;
+            this.updateStatus('connected');
+            this.simulateOtherUsers();
+            return;
+          }
+
+          this.doc = new Y.Doc();
+          this.sharedShapes = this.doc.getArray('shapes');
+
+          this.undoManager = new Y.UndoManager(this.sharedShapes);
+
+          this.sharedShapes.observe((event) => {
+            this.shapes = this.sharedShapes.toArray();
+            this.render();
+            this.persistShapes();
+          });
+
+          // Initialize Yjs with persisted shapes
+          if (this.shapes.length > 0) {
+            this.doc.transact(() => {
+              for (const shape of this.shapes) {
+                this.sharedShapes.push([shape]);
+              }
+            });
+          }
+
+          this.shapes = this.sharedShapes.toArray();
+          this.render();
+
+          this.connected = true;
+          this.updateStatus('connected');
+          this.updatePresence({ x: 0, y: 0 });
+
+          this.simulateOtherUsers();
+
+        } catch (error) {
+          console.error('Failed to connect:', error);
+          this.updateStatus('disconnected');
+        }
+      }
+
+      async loadPersistedData() {
+        if (!shareout) return;
+
+        try {
+          // Load shapes
+          const savedShapes = await shareout.json.get('whiteboard-shapes');
+          if (savedShapes && Array.isArray(savedShapes)) {
+            this.shapes = savedShapes;
+            this.render();
+            console.log(`Loaded ${savedShapes.length} persisted shapes`);
+          }
+
+          // Load comments
+          const savedComments = await shareout.comments.find().exec();
+          if (savedComments && Array.isArray(savedComments)) {
+            this.comments = savedComments;
+            this.renderComments();
+            console.log(`Loaded ${savedComments.length} persisted comments`);
+          }
+        } catch (error) {
+          console.warn('Failed to load persisted data:', error);
+        }
+      }
+
+      async persistShapes() {
+        if (!shareout) return;
+
+        try {
+          await shareout.json.set('whiteboard-shapes', this.shapes);
+        } catch (error) {
+          console.warn('Failed to persist shapes:', error);
+        }
+      }
+
+      simulateOtherUsers() {
+        this.cursors.set('demo-user', {
+          user: { name: 'Demo User', color: '#22c55e' },
+          cursor: { x: 200, y: 200 }
+        });
+        this.renderCursors();
+        this.renderUsersList();
+      }
+
+      updatePresence(cursor) {
+        if (!this.connected) return;
+        this.cursors.set(this.userId, {
+          user: { name: this.userName, color: this.userColor },
+          cursor: cursor
+        });
+        this.renderCursors();
+        this.renderUsersList();
+      }
+
+      updateStatus(status) {
+        const dot = document.getElementById('statusDot');
+        const text = document.getElementById('statusText');
+
+        dot.classList.toggle('connected', status === 'connected');
+
+        switch (status) {
+          case 'connecting':
+            text.textContent = 'Connecting...';
+            break;
+          case 'connected':
+            text.textContent = 'Connected';
+            break;
+          case 'disconnected':
+            text.textContent = 'Disconnected';
+            break;
+        }
+      }
+
+      renderUsersList() {
+        const list = document.getElementById('usersList');
+        list.innerHTML = '';
+
+        this.cursors.forEach((presence, id) => {
+          const avatar = document.createElement('div');
+          avatar.className = 'user-avatar';
+          avatar.style.background = presence.user.color;
+          avatar.textContent = presence.user.name.substring(0, 2).toUpperCase();
+          avatar.title = presence.user.name;
+          list.appendChild(avatar);
+        });
+      }
+
+      renderCursors() {
+        document.querySelectorAll('.cursor').forEach(el => el.remove());
+
+        this.cursors.forEach((presence, id) => {
+          if (id === this.userId) return;
+
+          const cursor = document.createElement('div');
+          cursor.className = 'cursor';
+          cursor.style.transform = `translate(${presence.cursor.x}px, ${presence.cursor.y}px)`;
+          cursor.innerHTML = `
+            <div class="cursor-pointer" style="border-bottom-color: ${presence.user.color}"></div>
+            <div class="cursor-label" style="background: ${presence.user.color}">${presence.user.name}</div>
+          `;
+          this.container.appendChild(cursor);
+        });
+      }
+
+      onMouseDown(e) {
+        const rect = this.canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        this.isDrawing = true;
+        this.startPoint = { x, y };
+
+        if (this.currentTool === 'freehand') {
+          this.currentPath = [{ x, y }];
+        }
+      }
+
+      onMouseMove(e) {
+        const rect = this.canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        this.updatePresence({ x, y });
+
+        if (!this.isDrawing) return;
+
+        if (this.currentTool === 'freehand') {
+          this.currentPath.push({ x, y });
+          this.render();
+          this.drawPath(this.currentPath, this.currentColor, false);
+        } else {
+          this.render();
+          this.drawShapePreview(x, y);
+        }
+      }
+
+      onMouseUp(e) {
+        if (!this.isDrawing) return;
+
+        const rect = this.canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        this.isDrawing = false;
+
+        let shape = null;
+
+        if (this.currentTool === 'freehand' && this.currentPath.length > 1) {
+          shape = {
+            id: this.generateId(),
+            type: 'freehand',
+            points: [...this.currentPath],
+            color: this.currentColor,
+            author: this.userName,
+            timestamp: Date.now()
+          };
+        } else if (this.startPoint) {
+          const width = x - this.startPoint.x;
+          const height = y - this.startPoint.y;
+
+          if (Math.abs(width) > 5 || Math.abs(height) > 5) {
+            shape = {
+              id: this.generateId(),
+              type: this.currentTool,
+              x: this.startPoint.x,
+              y: this.startPoint.y,
+              width,
+              height,
+              color: this.currentColor,
+              author: this.userName,
+              timestamp: Date.now()
+            };
+          }
+        }
+
+        if (shape) {
+          this.addShape(shape);
+        }
+
+        this.currentPath = [];
+        this.startPoint = null;
+        this.render();
+      }
+
+      onMouseLeave(e) {
+        if (this.isDrawing) {
+          this.onMouseUp(e);
+        }
+      }
+
+      addShape(shape) {
+        if (this.sharedShapes) {
+          this.doc.transact(() => {
+            this.sharedShapes.push([shape]);
+          });
+        } else {
+          this.shapes.push(shape);
+          this.render();
+          this.persistShapes();
+        }
+      }
+
+      drawShapePreview(x, y) {
+        if (!this.startPoint) return;
+
+        this.ctx.save();
+        this.ctx.strokeStyle = this.currentColor;
+        this.ctx.lineWidth = 2;
+        this.ctx.setLineDash([5, 5]);
+        this.ctx.fillStyle = `${this.currentColor}20`;
+
+        const width = x - this.startPoint.x;
+        const height = y - this.startPoint.y;
+
+        switch (this.currentTool) {
+          case 'rect':
+            this.ctx.strokeRect(this.startPoint.x, this.startPoint.y, width, height);
+            this.ctx.fillRect(this.startPoint.x, this.startPoint.y, width, height);
+            break;
+          case 'circle':
+            const radiusX = Math.abs(width) / 2;
+            const radiusY = Math.abs(height) / 2;
+            const centerX = this.startPoint.x + width / 2;
+            const centerY = this.startPoint.y + height / 2;
+            this.ctx.beginPath();
+            this.ctx.ellipse(centerX, centerY, radiusX, radiusY, 0, 0, Math.PI * 2);
+            this.ctx.stroke();
+            this.ctx.fill();
+            break;
+          case 'line':
+            this.ctx.beginPath();
+            this.ctx.moveTo(this.startPoint.x, this.startPoint.y);
+            this.ctx.lineTo(x, y);
+            this.ctx.stroke();
+            break;
+        }
+
+        this.ctx.restore();
+      }
+
+      render() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+        this.ctx.fillStyle = '#fff';
+        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+        if (!this.shapes || !Array.isArray(this.shapes)) return;
+
+        for (const shape of this.shapes) {
+          if (shape) this.drawShape(shape);
+        }
+      }
+
+      drawShape(shape) {
+        this.ctx.save();
+        this.ctx.strokeStyle = shape.color;
+        this.ctx.fillStyle = `${shape.color}20`;
+        this.ctx.lineWidth = 2;
+        this.ctx.lineCap = 'round';
+        this.ctx.lineJoin = 'round';
+
+        switch (shape.type) {
+          case 'freehand':
+            this.drawPath(shape.points, shape.color, true);
+            break;
+          case 'rect':
+            this.ctx.strokeRect(shape.x, shape.y, shape.width, shape.height);
+            this.ctx.fillRect(shape.x, shape.y, shape.width, shape.height);
+            break;
+          case 'circle':
+            const radiusX = Math.abs(shape.width) / 2;
+            const radiusY = Math.abs(shape.height) / 2;
+            const centerX = shape.x + shape.width / 2;
+            const centerY = shape.y + shape.height / 2;
+            this.ctx.beginPath();
+            this.ctx.ellipse(centerX, centerY, radiusX, radiusY, 0, 0, Math.PI * 2);
+            this.ctx.stroke();
+            this.ctx.fill();
+            break;
+          case 'line':
+            this.ctx.beginPath();
+            this.ctx.moveTo(shape.x, shape.y);
+            this.ctx.lineTo(shape.x + shape.width, shape.y + shape.height);
+            this.ctx.stroke();
+            break;
+        }
+
+        this.ctx.restore();
+      }
+
+      drawPath(points, color, saveRestore = true) {
+        if (!points || !Array.isArray(points) || points.length < 2) return;
+
+        if (saveRestore) this.ctx.save();
+
+        this.ctx.strokeStyle = color;
+        this.ctx.lineWidth = 2;
+        this.ctx.lineCap = 'round';
+        this.ctx.lineJoin = 'round';
+
+        this.ctx.beginPath();
+        this.ctx.moveTo(points[0].x, points[0].y);
+
+        for (let i = 1; i < points.length; i++) {
+          this.ctx.lineTo(points[i].x, points[i].y);
+        }
+
+        this.ctx.stroke();
+
+        if (saveRestore) this.ctx.restore();
+      }
+
+      clearAll() {
+        if (!confirm('Clear all shapes?')) return;
+
+        if (this.sharedShapes && this.doc) {
+          this.doc.transact(() => {
+            this.sharedShapes.delete(0, this.sharedShapes.length);
+          });
+        } else {
+          this.shapes = [];
+          this.render();
+        }
+        this.persistShapes();
+      }
+
+      undo() {
+        if (this.undoManager) {
+          this.undoManager.undo();
+        } else if (this.shapes.length > 0) {
+          this.shapes.pop();
+          this.render();
+          this.persistShapes();
+        }
+      }
+
+      async addComment() {
+        const input = document.getElementById('commentInput');
+        const content = input.value.trim();
+
+        if (!content) return;
+
+        const comment = {
+          id: this.generateId(),
+          content,
+          authorName: this.userName,
+          contextId: this.selectedArea ? `area-${this.selectedArea.x}-${this.selectedArea.y}` : 'general',
+          createdAt: new Date().toISOString()
+        };
+
+        // Add to local array first for immediate UI update
+        this.comments.push(comment);
+        this.renderComments();
+
+        // Persist to ShareOut
+        if (shareout) {
+          try {
+            await shareout.comments.add({
+              content: comment.content,
+              contextId: comment.contextId,
+              authorName: comment.authorName
+            });
+          } catch (error) {
+            console.warn('Failed to persist comment:', error);
+          }
+        }
+
+        input.value = '';
+        document.getElementById('addCommentBtn').disabled = true;
+      }
+
+      renderComments() {
+        const list = document.getElementById('commentsList');
+        list.innerHTML = '';
+
+        const sortedComments = [...this.comments].sort((a, b) =>
+          new Date(b.createdAt) - new Date(a.createdAt)
+        );
+
+        for (const comment of sortedComments) {
+          const el = document.createElement('div');
+          el.className = 'comment';
+          el.innerHTML = `
+            <div class="comment-header">
+              <span class="comment-author">${this.escapeHtml(comment.authorName)}</span>
+              <span class="comment-time">${this.formatTime(comment.createdAt)}</span>
+            </div>
+            <div class="comment-content">${this.escapeHtml(comment.content)}</div>
+            ${comment.contextId ? `<div class="comment-context">On: ${comment.contextId}</div>` : ''}
+          `;
+          list.appendChild(el);
+        }
+      }
+
+      escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      formatTime(isoString) {
+        const date = new Date(isoString);
+        const now = new Date();
+        const diff = now - date;
+
+        if (diff < 60000) return 'just now';
+        if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+        if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
+        return date.toLocaleDateString();
+      }
+    }
+
+    const whiteboard = new CollaborativeWhiteboard();
+  </script>
+</body>
+</html>
